@@ -1,0 +1,1993 @@
+﻿[ +249 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[   +3 ms] executing: [C:\flutter\flutter\flutter/] git -c log.showSignature=false log HEAD -n 1 --pretty=format:%ad --date=iso
+[  +92 ms] Exit code 0 from: git -c log.showSignature=false log HEAD -n 1 --pretty=format:%ad --date=iso
+[        ] 2026-01-28 13:43:12 -0800
+[  +20 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +3 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[ +103 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[   +5 ms] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[ +353 ms] executing: C:\Program Files\Android\Android Studio\jbr\bin\java -version
+[ +300 ms] Exit code 0 from: C:\Program Files\Android\Android Studio\jbr\bin\java -version
+[        ] openjdk version "21.0.8" 2025-07-15
+           OpenJDK Runtime Environment (build 21.0.8+-14196175-b1038.72)
+           OpenJDK 64-Bit Server VM (build 21.0.8+-14196175-b1038.72, mixed mode)
+[   +2 ms] executing: C:\Program Files\Android\Android Studio\jbr\bin\java -version
+[ +278 ms] Exit code 0 from: C:\Program Files\Android\Android Studio\jbr\bin\java -version
+[        ] openjdk version "21.0.8" 2025-07-15
+           OpenJDK Runtime Environment (build 21.0.8+-14196175-b1038.72)
+           OpenJDK 64-Bit Server VM (build 21.0.8+-14196175-b1038.72, mixed mode)
+[  +26 ms] Top-level Gradle build file not found, skipping migration of task "clean".
+[   +6 ms] executing: C:\Program Files\Android\Android Studio\jbr\bin\java --version
+[ +297 ms] Exit code 0 from: C:\Program Files\Android\Android Studio\jbr\bin\java --version
+[        ] openjdk 21.0.8 2025-07-15
+           OpenJDK Runtime Environment (build 21.0.8+-14196175-b1038.72)
+           OpenJDK 64-Bit Server VM (build 21.0.8+-14196175-b1038.72, mixed mode)
+[   +6 ms] Version of Java is different than impacted version, no migration attempted.
+[  +32 ms] CMake project not found, skipping support Android 15 16k page size migration.
+[  +17 ms] Using gradle from C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\gradlew.bat.
+[  +24 ms] LocalFile: 'C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\build.gradle.kts' doesn't provide an AGP version. Checking settings.
+[   +1 ms] LocalFile: 'C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\settings.gradle.kts' provides AGP version: 8.11.1
+[  +42 ms] Running Gradle task 'assembleDebug'...
+[   +3 ms] executing: [C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android/] C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\gradlew.bat --full-stacktrace --info -Pverbose=true -PskipDependencyChecks=true -Ptarget-platform=android-arm64 -Ptarget=lib\main.dart -Pbase-application-name=android.app.Application -Pdart-defines=RkxVVFRFUl9WRVJTSU9OPTMuMzguOQ==,RkxVVFRFUl9DSEFOTkVMPXN0YWJsZQ==,RkxVVFRFUl9HSVRfVVJMPWh0dHBzOi8vZ2l0aHViLmNvbS9mbHV0dGVyL2ZsdXR0ZXIuZ2l0,RkxVVFRFUl9GUkFNRVdPUktfUkVWSVNJT049NjczMjNkZTI4NQ==,RkxVVFRFUl9FTkdJTkVfUkVWSVNJT049NTg3YzE4Zjg3Mw==,RkxVVFRFUl9EQVJUX1ZFUlNJT049My4xMC44 -Pdart-obfuscation=false -Ptrack-widget-creation=true -Ptree-shake-icons=false assembleDebug
+[+1451 ms] Initialized native services in: C:\Users\PC\.gradle\native
+[   +1 ms] Initialized jansi services in: C:\Users\PC\.gradle\native
+[ +629 ms] The client will now receive all logging from the daemon (pid: 17384). The daemon log file: C:\Users\PC\.gradle\daemon\8.14\daemon-17384.out.log
+[        ] Starting 28th build in daemon [uptime: 7 hrs 15 mins 52.173 secs, performance: 99%, GC rate: 0.00/s, heap usage: 1% of 8 GiB, non-heap usage: 9% of 4 GiB]
+[        ] Using 8 worker leases.
+[ +104 ms] Now considering [C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android, C:\flutter\flutter\flutter\packages\flutter_tools\gradle] as hierarchies to watch
+[        ] Watching the file system is configured to be enabled if available
+[        ] File system watching is active
+[        ] Starting Build
+[        ] Now considering [C:\flutter\flutter\flutter\packages\flutter_tools\gradle, C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android] as hierarchies to watch
+[ +188 ms] > Configure project :gradle
+[   +1 ms] Evaluating project ':gradle' using build file 'C:\flutter\flutter\flutter\packages\flutter_tools\gradle\build.gradle.kts'.
+[        ] Resolved plugin [id: 'org.gradle.java-gradle-plugin']
+[        ] Resolved plugin [id: 'org.gradle.groovy']
+[        ] Resolved plugin [id: 'org.gradle.kotlin.kotlin-dsl', version: '5.2.0']
+[        ] Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '1.9.20']
+[        ] Using Kotlin Gradle Plugin gradle85 variant
+[        ] kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+[        ] kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+[        ] file or directory 'C:\flutter\flutter\flutter\packages\flutter_tools\gradle\src\main\java', not found
+[        ] Resolved plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+[        ] Resolved plugin [id: 'com.android.application', version: '8.11.1', apply: false]
+[        ] Resolved plugin [id: 'com.android.library', version: '8.11.1', apply: false]
+[        ] Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.2.20', apply: false]
+[        ] Resolved plugin [id: 'dev.flutter.flutter-gradle-plugin', version: '1.0.0', apply: false]
+[ +101 ms] Resolved plugin [id: 'com.google.gms.google-services', version: '4.4.0', apply: false]
+[   +1 ms] Resolve mutations for :gradle:checkKotlinGradlePluginConfigurationErrors (Thread[#3030,Execution worker,5,main]) started.
+[        ] :gradle:checkKotlinGradlePluginConfigurationErrors (Thread[#3029,included builds,5,main]) started.
+[        ] > Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[        ] Skipping task ':gradle:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+[        ] Resolve mutations for :gradle:compileKotlin (Thread[#3029,included builds,5,main]) started.
+[        ] :gradle:compileKotlin (Thread[#3029,included builds,5,main]) started.
+[  +88 ms] > Task :gradle:compileKotlin UP-TO-DATE
+[   +1 ms] Caching disabled for task ':gradle:compileKotlin' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':gradle:compileKotlin' as it is up-to-date.
+[        ] Resolve mutations for :gradle:compileJava (Thread[#3029,included builds,5,main]) started.
+[        ] :gradle:compileJava (Thread[#3029,included builds,5,main]) started.
+[        ] > Task :gradle:compileJava NO-SOURCE
+[        ] Skipping task ':gradle:compileJava' as it has no source files and no previous output files.
+[        ] Resolve mutations for :gradle:compileGroovy (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[   +1 ms] :gradle:compileGroovy (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] > Task :gradle:compileGroovy NO-SOURCE
+[        ] Skipping task ':gradle:compileGroovy' as it has no source files and no previous output files.
+[        ] Resolve mutations for :gradle:pluginDescriptors (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] :gradle:pluginDescriptors (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] > Task :gradle:pluginDescriptors UP-TO-DATE
+[        ] Caching disabled for task ':gradle:pluginDescriptors' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:pluginDescriptors' as it is up-to-date.
+[        ] Resolve mutations for :gradle:processResources (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] :gradle:processResources (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] > Task :gradle:processResources UP-TO-DATE
+[        ] Caching disabled for task ':gradle:processResources' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:processResources' as it is up-to-date.
+[   +1 ms] Resolve mutations for :gradle:classes (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] :gradle:classes (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] > Task :gradle:classes UP-TO-DATE
+[        ] Skipping task ':gradle:classes' as it has no actions.
+[        ] Resolve mutations for :gradle:jar (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] :gradle:jar (Thread[#3032,Execution worker Thread 3,5,main]) started.
+[        ] > Task :gradle:jar UP-TO-DATE
+[        ] Caching disabled for task ':gradle:jar' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:jar' as it is up-to-date.
+[ +378 ms] Settings evaluated using settings file 'C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\settings.gradle.kts'.
+[        ] Projects loaded. Root project using build file 'C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\build.gradle.kts'.
+[        ] Included projects: [root project 'android', project ':app']
+[ +297 ms] > Configure project :app
+[        ] Evaluating project ':app' using build file 'C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\app\build.gradle.kts'.
+[        ] Resolved plugin [id: 'com.android.application']
+[        ] Resolved plugin [id: 'kotlin-android']
+[   +1 ms] Resolved plugin [id: 'dev.flutter.flutter-gradle-plugin']
+[        ] Resolved plugin [id: 'com.google.gms.google-services']
+[        ] Using default execution profile
+[        ] Build 216a52f8-0943-4ac0-915a-cdd552f0dcc5 is started
+[        ] Using Kotlin Gradle Plugin gradle813 variant
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[   +1 ms] C/C++: android.ndkPath from module build.gradle is not set
+[   +1 ms] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[   +1 ms] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[   +1 ms] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] C/C++: android.ndkVersion from module build.gradle is [28.2.13676358]
+[        ] C/C++: android.ndkPath from module build.gradle is not set
+[        ] C/C++: ndk.dir in local.properties is not set
+[        ] C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+[        ] C/C++: sdkFolder is C:\Users\PC\AppData\Local\Android\sdk
+[        ] > Configure project :
+[        ] Evaluating root project 'android' using build file 'C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android\build.gradle.kts'.
+[        ] Resolved plugin [id: 'com.android.application', apply: false]
+[        ] Resolved plugin [id: 'com.android.library', apply: false]
+[        ] Resolved plugin [id: 'org.jetbrains.kotlin.android', apply: false]
+[        ] Resolved plugin [id: 'dev.flutter.flutter-gradle-plugin', apply: false]
+[        ] Resolved plugin [id: 'com.google.gms.google-services', apply: false]
+[        ] All projects evaluated.
+[        ] Task name matched 'assembleDebug'
+[        ] Selected primary task 'assembleDebug' from project :
+[        ] Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :app:compileDebugKotlin
+[  +49 ms] Tasks to be executed: [task ':app:preBuild', task ':app:preDebugBuild', task ':app:mergeDebugNativeDebugMetadata', task ':app:checkKotlinGradlePluginConfigurationErrors', task ':app:compileFlutterBuildDebug', task ':app:packJniLibsflutterBuildDebug', task ':app:checkDebugAarMetadata', task ':app:cleanMergeDebugAssets', task ':app:mergeDebugShaders', task ':app:compileDebugShaders', task ':app:generateDebugAssets', task ':app:mergeDebugAssets', task ':app:copyFlutterAssetsDebug', task ':app:generateDebugResValues', task ':app:processDebugGoogleServices', task ':app:mapDebugSourceSetPaths', task ':app:generateDebugResources', task ':app:mergeDebugResources', task ':app:packageDebugResources', task ':app:parseDebugLocalResources', task ':app:createDebugCompatibleScreenManifests', task ':app:extractDeepLinksDebug', task ':app:processDebugMainManifest', task ':app:outputDebugAppLinkSettings', task ':app:processDebugManifest', task ':app:processDebugManifestForPackage', task ':app:processDebugResources', task ':app:compileDebugKotlin', task ':app:javaPreCompileDebug', task ':app:compileDebugJavaWithJavac', task ':app:compressDebugAssets', task ':app:l8DexDesugarLibDebug', task ':app:desugarDebugFileDependencies', task ':app:dexBuilderDebug', task ':app:mergeDebugGlobalSynthetics', task ':app:processDebugJavaRes', task ':app:mergeDebugJavaResource', task ':app:checkDebugDuplicateClasses', task ':app:mergeExtDexDebug', task ':app:mergeLibDexDebug', task ':app:mergeProjectDexDebug', task ':app:configureCMakeDebug[arm64-v8a]', task ':app:buildCMakeDebug[arm64-v8a]', task ':app:configureCMakeDebug[armeabi-v7a]', task ':app:buildCMakeDebug[armeabi-v7a]', task ':app:configureCMakeDebug[x86_64]', task ':app:buildCMakeDebug[x86_64]', task ':app:mergeDebugJniLibFolders', task ':app:mergeDebugNativeLibs', task ':app:stripDebugDebugSymbols', task ':app:validateSigningDebug', task ':app:writeDebugAppMetadata', task ':app:writeDebugSigningConfigVersions', task ':app:packageDebug', task ':app:createDebugApkListingFileRedirect', task ':app:assembleDebug']
+[   +1 ms] Tasks that were excluded: []
+[ +903 ms] Resolve mutations for :app:preBuild (Thread[#3035,Execution worker Thread 6,5,main]) started.
+[        ] :app:preBuild (Thread[#3035,Execution worker Thread 6,5,main]) started.
+[        ] > Task :app:preBuild UP-TO-DATE
+[        ] Skipping task ':app:preBuild' as it has no actions.
+[        ] Resolve mutations for :app:preDebugBuild (Thread[#3035,Execution worker Thread 6,5,main]) started.
+[        ] :app:preDebugBuild (Thread[#3036,Execution worker Thread 7,5,main]) started.
+[        ] > Task :app:preDebugBuild UP-TO-DATE
+[        ] Skipping task ':app:preDebugBuild' as it has no actions.
+[        ] Resolve mutations for :app:mergeDebugNativeDebugMetadata (Thread[#3036,Execution worker Thread 7,5,main]) started.
+[        ] :app:mergeDebugNativeDebugMetadata (Thread[#3036,Execution worker Thread 7,5,main]) started.
+[        ] > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+[        ] Skipping task ':app:mergeDebugNativeDebugMetadata' as it has no source files and no previous output files.
+[        ] Resolve mutations for :app:checkKotlinGradlePluginConfigurationErrors (Thread[#3036,Execution worker Thread 7,5,main]) started.
+[        ] :app:checkKotlinGradlePluginConfigurationErrors (Thread[#3036,Execution worker Thread 7,5,main]) started.
+[        ] > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[        ] Skipping task ':app:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+[        ] Resolve mutations for :app:compileFlutterBuildDebug (Thread[#3036,Execution worker Thread 7,5,main]) started.
+[        ] :app:compileFlutterBuildDebug (Thread[#3036,Execution worker Thread 7,5,main]) started.
+[+1987 ms] > Task :app:compileFlutterBuildDebug
+[        ] Caching disabled for task ':app:compileFlutterBuildDebug' because:
+[        ]   Build cache is disabled
+[        ]   Caching has not been enabled for the task
+[        ] Task ':app:compileFlutterBuildDebug' is not up-to-date because:
+[        ]   Task has failed previously.
+[        ] Starting process 'command 'C:\flutter\flutter\flutter\bin\flutter.bat''. Working directory: C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile Command: C:\flutter\flutter\flutter\bin\flutter.bat --verbose assemble --no-version-check --depfile C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\build\app\intermediates\flutter\debug/flutter_build.d --output C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\build\app\intermediates\flutter\debug -dTargetFile=lib\main.dart -dTargetPlatform=android -dBuildMode=debug -dTrackWidgetCreation=true --DartDefines=RkxVVFRFUl9WRVJTSU9OPTMuMzguOQ==,RkxVVFRFUl9DSEFOTkVMPXN0YWJsZQ==,RkxVVFRFUl9HSVRfVVJMPWh0dHBzOi8vZ2l0aHViLmNvbS9mbHV0dGVyL2ZsdXR0ZXIuZ2l0,RkxVVFRFUl9GUkFNRVdPUktfUkVWSVNJT049NjczMjNkZTI4NQ==,RkxVVFRFUl9FTkdJTkVfUkVWSVNJT049NTg3YzE4Zjg3Mw==,RkxVVFRFUl9EQVJUX1ZFUlNJT049My4xMC44 -dFlavor= -dAndroidArchs=android-arm64 -dMinSdkVersion=24 debug_android_application
+[        ] Successfully started process 'command 'C:\flutter\flutter\flutter\bin\flutter.bat''
+[+1297 ms] [ +233 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +1 ms] [   +1 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] [   +2 ms] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[   +2 ms] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[        ] [  +21 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] [   +4 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] [ +126 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] [   +4 ms] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [ +877 ms] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[ +161 ms] [ +193 ms] Initializing file store
+[        ] [   +2 ms] Done initializing file store
+[        ] [  +40 ms] invalidated build due to missing files: C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\.dart_tool\package_config.json
+[        ] [   +2 ms] dart_build: Starting due to {}
+[        ] [   +3 ms] Skipping target: gen_localizations
+[        ] [   +6 ms] gen_dart_plugin_registrant: Starting due to {InvalidatedReasonKind.inputMissing: The following inputs were missing: C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\.dart_tool\package_config.json}
+[  +92 ms] [  +13 ms] Invalid argument (file): File cannot be read: "file:///C:/Users/PC/Desktop/PROJECTS/SYNAPSE%20PROJECT/invoicesnap-mobile/.dart_tool/package_config.json"
+[        ] [   +3 ms] Invalid argument (file): File cannot be read: "file:///C:/Users/PC/Desktop/PROJECTS/SYNAPSE%20PROJECT/invoicesnap-mobile/.dart_tool/package_config.json"
+[        ] [        ] Persisting file store
+[        ] [   +2 ms] Done persisting file store
+flutter : [   +1 ms] 
+[   +1 ms] C:\Users\PC
+\Desktop\PROJECTS\SYNA
+PSE PROJECT\invoicesna
+p-mobile\.dart_tool\pa
+ckage_config.json 
+does not exist.
+At line:1 char:1
++ flutter build apk 
+--debug 
+--target-platform 
+android-arm64 
+--no-pub -- ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: ([   +1 ms]   
+  [   ...does not     
+exist.:String) []    
+, RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+[   +2 ms]            
+Did you run this 
+command from the same 
+directory as your 
+pubspec.yaml file?
+[        ] [        ] 
+C:\Users\PC\Desktop\PR
+OJECTS\SYNAPSE PROJECT
+\invoicesnap-mobile\.d
+art_tool\package_confi
+g.json does not exist.
+[        ]            
+Did you run this 
+command from the same 
+directory as your 
+pubspec.yaml file?
+[        ] [   +4 ms] 
+Target dart_build 
+failed: Error: 
+[        ]            
+#0      throwToolExit 
+(package:flutter_tools
+/src/base/common.dart:
+34:3)
+[        ]            
+#1      loadPackageCon
+figWithLogging (packag
+e:flutter_tools/src/da
+rt/package_map.dart:94
+:5)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#2      
+DartBuild.build (packa
+ge:flutter_tools/src/b
+uild_system/targets/na
+tive_assets.dart:40:41
+)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#3      _BuildInstance
+._invokeInternal (pack
+age:flutter_tools/src/
+build_system/build_sys
+tem.dart:895:9)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#4      Future.wait.<a
+nonymous closure> (dar
+t:async/future.dart:54
+6:21)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#5      _BuildInstance
+.invokeTarget (package
+:flutter_tools/src/bui
+ld_system/build_system
+.dart:833:32)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#6      Future.wait.<a
+nonymous closure> (dar
+t:async/future.dart:54
+6:21)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#7      _BuildInstance
+.invokeTarget (package
+:flutter_tools/src/bui
+ld_system/build_system
+.dart:833:32)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#8      FlutterBuildSy
+stem.build (package:fl
+utter_tools/src/build_
+system/build_system.da
+rt:653:16)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#9      AssembleComman
+d.runCommand (package:
+flutter_tools/src/comm
+ands/assemble.dart:361
+:32)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#10     FlutterCommand
+.run.<anonymous 
+closure> (package:flut
+ter_tools/src/runner/f
+lutter_command.dart:15
+59:27)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#11     AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#12     CommandRunner.
+runCommand (package:ar
+gs/command_runner.dart
+:212:13)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#13     FlutterCommand
+Runner.runCommand.<ano
+nymous closure> (packa
+ge:flutter_tools/src/r
+unner/flutter_command_
+runner.dart:487:9)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#14     AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#15     FlutterCommand
+Runner.runCommand (pac
+kage:flutter_tools/src
+/runner/flutter_comman
+d_runner.dart:422:5)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#16     
+run.<anonymous 
+closure>.<anonymous 
+closure> (package:flut
+ter_tools/runner.dart:
+104:11)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#17     AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#18     main (package:
+flutter_tools/executab
+le.dart:103:3)
+[        ]            
+<asynchronous 
+suspension>
+[        ] [        ] 
+Target gen_dart_plugin
+_registrant failed: 
+Error: 
+[        ]            
+#0      throwToolExit 
+(package:flutter_tools
+/src/base/common.dart:
+34:3)
+[        ]            
+#1      loadPackageCon
+figWithLogging (packag
+e:flutter_tools/src/da
+rt/package_map.dart:94
+:5)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#2      DartPluginRegi
+strantTarget.build (pa
+ckage:flutter_tools/sr
+c/build_system/targets
+/dart_plugin_registran
+t.dart:34:41)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#3      _BuildInstance
+._invokeInternal (pack
+age:flutter_tools/src/
+build_system/build_sys
+tem.dart:895:9)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#4      Future.wait.<a
+nonymous closure> (dar
+t:async/future.dart:54
+6:21)
+[        ]            
+<asynchronous 
+suspension>
+[        ] [        ] "flutter assemble" took 1,315ms.
+[        ]            
+#5      _BuildInstance
+.invokeTarget (package
+:flutter_tools/src/bui
+ld_system/build_system
+.dart:833:32)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#6      Future.wait.<a
+nonymous closure> (dar
+t:async/future.dart:54
+6:21)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#7      _BuildInstance
+.invokeTarget (package
+:flutter_tools/src/bui
+ld_system/build_system
+.dart:833:32)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#8      FlutterBuildSy
+stem.build (package:fl
+utter_tools/src/build_
+system/build_system.da
+rt:653:16)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#9      AssembleComman
+d.runCommand (package:
+flutter_tools/src/comm
+ands/assemble.dart:361
+:32)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#10     FlutterCommand
+.run.<anonymous 
+closure> (package:flut
+ter_tools/src/runner/f
+lutter_command.dart:15
+59:27)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#11     AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#12     CommandRunner.
+runCommand (package:ar
+gs/command_runner.dart
+:212:13)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#13     FlutterCommand
+Runner.runCommand.<ano
+nymous closure> (packa
+ge:flutter_tools/src/r
+unner/flutter_command_
+runner.dart:487:9)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#14     AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#15     FlutterCommand
+Runner.runCommand (pac
+kage:flutter_tools/src
+/runner/flutter_comman
+d_runner.dart:422:5)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#16     
+run.<anonymous 
+closure>.<anonymous 
+closure> (package:flut
+ter_tools/runner.dart:
+104:11)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#17     AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#18     main (package:
+flutter_tools/executab
+le.dart:103:3)
+[        ]            
+<asynchronous 
+suspension>
+[ +175 ms] [ +177 ms] 
+[        ]            
+#0      throwToolExit 
+(package:flutter_tools
+/src/base/common.dart:
+34:3)
+[        ]            
+#1      AssembleComman
+d.runCommand (package:
+flutter_tools/src/comm
+ands/assemble.dart:379
+:7)
+[   +1 ms] [        ] Running 1 shutdown hook
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#2      FlutterCommand
+.run.<anonymous 
+closure> (package:flut
+ter_tools/src/runner/f
+lutter_command.dart:15
+59:27)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#3      AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#4      CommandRunner.
+runCommand (package:ar
+gs/command_runner.dart
+:212:13)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#5      FlutterCommand
+Runner.runCommand.<ano
+nymous closure> (packa
+ge:flutter_tools/src/r
+unner/flutter_command_
+runner.dart:487:9)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#6      AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#7      FlutterCommand
+Runner.runCommand (pac
+kage:flutter_tools/src
+/runner/flutter_comman
+d_runner.dart:422:5)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#8      
+run.<anonymous 
+closure>.<anonymous 
+closure> (package:flut
+ter_tools/runner.dart:
+104:11)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#9      AppContext.run
+.<anonymous closure> (
+package:flutter_tools/
+src/base/context.dart:
+154:19)
+[        ]            
+<asynchronous 
+suspension>
+[        ]            
+#10     main (package:
+flutter_tools/executab
+le.dart:103:3)
+[        ]            
+<asynchronous 
+suspension>
+[        ] [   +2 ms] Shutdown hooks complete
+[ +192 ms] [ +284 ms] exiting with code 1
+[  +95 ms] > Task :app:compileFlutterBuildDebug FAILED
+[ +201 ms] Build 216a52f8-0943-4ac0-915a-cdd552f0dcc5 is closed
+[        ] [Incubating] Problems report is available at: file:///C:/Users/PC/Desktop/PROJECTS/SYNAPSE%20PROJECT/invoicesnap-mobile/build/reports/problems/problems-report.html
+[        ] FAILURE: 
+Build failed with an 
+exception.
+[        ] * What 
+went wrong:
+[        ] Execution 
+failed for task ':app:
+compileFlutterBuildDeb
+ug'.
+[        ] > Process 
+'command 'C:\flutter\f
+lutter\flutter\bin\flu
+tter.bat'' finished 
+with non-zero exit 
+value 1
+[        ] * Try:
+[        ] > Run with 
+--debug option to get 
+more log output.
+[        ] > Run with 
+--scan to get full 
+insights.
+[        ] > Get more 
+help at https://help.g
+radle.org.
+[        ] * 
+Exception is:
+[        ] org.gradle.
+api.tasks.TaskExecutio
+nException: Execution 
+failed for task ':app:
+compileFlutterBuildDeb
+ug'.
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ExecuteActi
+onsTaskExecuter.lambda
+$executeIfValid$1(Exec
+uteActionsTaskExecuter
+.java:130)
+[        ] 	at org.gra
+dle.internal.Try$Failu
+re.ifSuccessfulOrElse(
+Try.java:293)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ExecuteActi
+onsTaskExecuter.execut
+eIfValid(ExecuteAction
+sTaskExecuter.java:128
+)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ExecuteActi
+onsTaskExecuter.execut
+e(ExecuteActionsTaskEx
+ecuter.java:116)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ProblemsTas
+kPathTrackingTaskExecu
+ter.execute(ProblemsTa
+skPathTrackingTaskExec
+uter.java:41)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.FinalizePro
+pertiesTaskExecuter.ex
+ecute(FinalizeProperti
+esTaskExecuter.java:46
+)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ResolveTask
+ExecutionModeExecuter.
+execute(ResolveTaskExe
+cutionModeExecuter.jav
+a:51)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.SkipTaskWit
+hNoActionsExecuter.exe
+cute(SkipTaskWithNoAct
+ionsExecuter.java:57)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.SkipOnlyIfT
+askExecuter.execute(Sk
+ipOnlyIfTaskExecuter.j
+ava:74)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.CatchExcept
+ionTaskExecuter.execut
+e(CatchExceptionTaskEx
+ecuter.java:36)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter$1.execute
+Task(EventFiringTaskEx
+ecuter.java:77)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter$1.call(Ev
+entFiringTaskExecuter.
+java:55)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter$1.call(Ev
+entFiringTaskExecuter.
+java:52)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$CallableBuildO
+perationWorker.execute
+(DefaultBuildOperation
+Runner.java:210)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$CallableBuildO
+perationWorker.execute
+(DefaultBuildOperation
+Runner.java:205)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:67)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:60)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:167)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:60)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.call(DefaultBu
+ildOperationRunner.jav
+a:54)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter.execute(E
+ventFiringTaskExecuter
+.java:52)
+[        ] 	at org.gra
+dle.execution.plan.Loc
+alTaskNodeExecutor.exe
+cute(LocalTaskNodeExec
+utor.java:42)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$InvokeNodeExecut
+orsAction.execute(Defa
+ultTaskExecutionGraph.
+java:331)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$InvokeNodeExecut
+orsAction.execute(Defa
+ultTaskExecutionGraph.
+java:318)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$BuildOperationAw
+areExecutionAction.lam
+bda$execute$0(DefaultT
+askExecutionGraph.java
+:314)
+[        ] 	at org.gra
+dle.internal.operation
+s.CurrentBuildOperatio
+nRef.with(CurrentBuild
+OperationRef.java:85)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$BuildOperationAw
+areExecutionAction.exe
+cute(DefaultTaskExecut
+ionGraph.java:314)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$BuildOperationAw
+areExecutionAction.exe
+cute(DefaultTaskExecut
+ionGraph.java:303)
+[        ] 	at org.gra
+dle.execution.plan.Def
+aultPlanExecutor$Execu
+torWorker.execute(Defa
+ultPlanExecutor.java:4
+59)
+[        ] 	at org.gra
+dle.execution.plan.Def
+aultPlanExecutor$Execu
+torWorker.run(DefaultP
+lanExecutor.java:376)
+[        ] 	at org.gra
+dle.internal.concurren
+t.ExecutorPolicy$Catch
+AndRecordFailures.onEx
+ecute(ExecutorPolicy.j
+ava:64)
+[        ] 	at org.gra
+dle.internal.concurren
+t.AbstractManagedExecu
+tor$1.run(AbstractMana
+gedExecutor.java:48)
+[        ] 	at java.ba
+se/java.util.concurren
+t.ThreadPoolExecutor.r
+unWorker(Unknown 
+Source)
+[        ] 	at java.ba
+se/java.util.concurren
+t.ThreadPoolExecutor$W
+orker.run(Unknown 
+Source)
+[        ] 	at java.ba
+se/java.lang.Thread.ru
+n(Unknown Source)
+[        ] Caused by: 
+org.gradle.process.int
+ernal.ExecException: 
+Process 'command 'C:\f
+lutter\flutter\flutter
+\bin\flutter.bat'' 
+finished with 
+non-zero exit value 1
+[        ] 	at org.gra
+dle.process.internal.D
+efaultExecHandle$ExecR
+esultImpl.assertNormal
+ExitValue(DefaultExecH
+andle.java:442)
+[        ] 	at org.gra
+dle.process.internal.D
+efaultExecAction.execu
+te(DefaultExecAction.j
+ava:49)
+[        ] 	at org.gra
+dle.process.internal.D
+efaultExecActionFactor
+y.exec(DefaultExecActi
+onFactory.java:216)
+[        ] 	at org.gra
+dle.process.internal.D
+efaultExecOperations.e
+xec(DefaultExecOperati
+ons.java:37)
+[        ] 	at com.flu
+tter.gradle.tasks.Base
+FlutterTaskHelper.buil
+dBundle(BaseFlutterTas
+kHelper.kt:159)
+[        ] 	at com.flu
+tter.gradle.tasks.Base
+FlutterTask.buildBundl
+e(BaseFlutterTask.kt:1
+43)
+[        ] 	at com.flu
+tter.gradle.tasks.Flut
+terTaskHelper.build$gr
+adle(FlutterTaskHelper
+.kt:90)
+[        ] 	at com.flu
+tter.gradle.tasks.Flut
+terTask.build(FlutterT
+ask.kt:51)
+[        ] 	at java.ba
+se/jdk.internal.reflec
+t.DirectMethodHandleAc
+cessor.invoke(Unknown 
+Source)
+[        ] 	at java.ba
+se/java.lang.reflect.M
+ethod.invoke(Unknown 
+Source)
+[        ] 	at org.gra
+dle.internal.reflect.J
+avaMethod.invoke(JavaM
+ethod.java:125)
+[        ] 	at org.gra
+dle.api.internal.proje
+ct.taskfactory.Standar
+dTaskAction.doExecute(
+StandardTaskAction.jav
+a:58)
+[        ] 	at org.gra
+dle.api.internal.proje
+ct.taskfactory.Standar
+dTaskAction.execute(St
+andardTaskAction.java:
+51)
+[        ] 	at org.gra
+dle.api.internal.proje
+ct.taskfactory.Standar
+dTaskAction.execute(St
+andardTaskAction.java:
+29)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.TaskExecuti
+on$3.run(TaskExecution
+.java:244)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$1.execute(Defa
+ultBuildOperationRunne
+r.java:30)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$1.execute(Defa
+ultBuildOperationRunne
+r.java:27)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:67)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:60)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:167)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:60)
+[   +1 ms] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.run(DefaultBui
+ldOperationRunner.java
+:48)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.TaskExecuti
+on.executeAction(TaskE
+xecution.java:229)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.TaskExecuti
+on.executeActions(Task
+Execution.java:212)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.TaskExecuti
+on.executeWithPrevious
+OutputFiles(TaskExecut
+ion.java:195)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.TaskExecuti
+on.execute(TaskExecuti
+on.java:162)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteStep.exe
+cuteInternal(ExecuteSt
+ep.java:105)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteStep.acc
+ess$000(ExecuteStep.ja
+va:44)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteStep$1.c
+all(ExecuteStep.java:5
+9)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteStep$1.c
+all(ExecuteStep.java:5
+6)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$CallableBuildO
+perationWorker.execute
+(DefaultBuildOperation
+Runner.java:210)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$CallableBuildO
+perationWorker.execute
+(DefaultBuildOperation
+Runner.java:205)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:67)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:60)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:167)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:60)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.call(DefaultBu
+ildOperationRunner.jav
+a:54)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteStep.exe
+cute(ExecuteStep.java:
+56)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteStep.exe
+cute(ExecuteStep.java:
+44)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.CancelExecution
+Step.execute(CancelExe
+cutionStep.java:42)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.TimeoutStep.exe
+cuteWithoutTimeout(Tim
+eoutStep.java:75)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.TimeoutStep.exe
+cute(TimeoutStep.java:
+55)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.PreCreateOutput
+ParentsStep.execute(Pr
+eCreateOutputParentsSt
+ep.java:50)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.PreCreateOutput
+ParentsStep.execute(Pr
+eCreateOutputParentsSt
+ep.java:28)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.RemovePreviousO
+utputsStep.execute(Rem
+ovePreviousOutputsStep
+.java:67)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.RemovePreviousO
+utputsStep.execute(Rem
+ovePreviousOutputsStep
+.java:37)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.BroadcastChangi
+ngOutputsStep.execute(
+BroadcastChangingOutpu
+tsStep.java:61)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.BroadcastChangi
+ngOutputsStep.execute(
+BroadcastChangingOutpu
+tsStep.java:26)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.CaptureOutputsA
+fterExecutionStep.exec
+ute(CaptureOutputsAfte
+rExecutionStep.java:69
+)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.CaptureOutputsA
+fterExecutionStep.exec
+ute(CaptureOutputsAfte
+rExecutionStep.java:46
+)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ResolveInputCha
+ngesStep.execute(Resol
+veInputChangesStep.jav
+a:40)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ResolveInputCha
+ngesStep.execute(Resol
+veInputChangesStep.jav
+a:29)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.BuildCacheStep.
+executeWithoutCache(Bu
+ildCacheStep.java:189)
+[   +1 ms] 	at org.gra
+dle.internal.execution
+.steps.BuildCacheStep.
+lambda$execute$1(Build
+CacheStep.java:75)
+[        ] 	at org.gra
+dle.internal.Either$Ri
+ght.fold(Either.java:1
+75)
+[        ] 	at org.gra
+dle.internal.execution
+.caching.CachingState.
+fold(CachingState.java
+:62)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.BuildCacheStep.
+execute(BuildCacheStep
+.java:73)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.BuildCacheStep.
+execute(BuildCacheStep
+.java:48)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.StoreExecutionS
+tateStep.execute(Store
+ExecutionStateStep.jav
+a:46)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.StoreExecutionS
+tateStep.execute(Store
+ExecutionStateStep.jav
+a:35)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.SkipUpToDateSte
+p.executeBecause(SkipU
+pToDateStep.java:75)
+[   +4 ms] 	at org.gra
+dle.internal.execution
+.steps.SkipUpToDateSte
+p.lambda$execute$2(Ski
+pUpToDateStep.java:53)
+[        ] 	at java.ba
+se/java.util.Optional.
+orElseGet(Unknown 
+Source)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.SkipUpToDateSte
+p.execute(SkipUpToDate
+Step.java:53)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.SkipUpToDateSte
+p.execute(SkipUpToDate
+Step.java:35)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.legacy.MarkSnap
+shottingInputsFinished
+Step.execute(MarkSnaps
+hottingInputsFinishedS
+tep.java:37)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.legacy.MarkSnap
+shottingInputsFinished
+Step.execute(MarkSnaps
+hottingInputsFinishedS
+tep.java:27)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ResolveIncremen
+talCachingStateStep.ex
+ecuteDelegate(ResolveI
+ncrementalCachingState
+Step.java:49)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ResolveIncremen
+talCachingStateStep.ex
+ecuteDelegate(ResolveI
+ncrementalCachingState
+Step.java:27)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AbstractResolve
+CachingStateStep.execu
+te(AbstractResolveCach
+ingStateStep.java:71)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AbstractResolve
+CachingStateStep.execu
+te(AbstractResolveCach
+ingStateStep.java:39)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ResolveChangesS
+tep.execute(ResolveCha
+ngesStep.java:65)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ResolveChangesS
+tep.execute(ResolveCha
+ngesStep.java:36)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ValidateStep.ex
+ecute(ValidateStep.jav
+a:107)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ValidateStep.ex
+ecute(ValidateStep.jav
+a:56)
+[   +2 ms] 	at org.gra
+dle.internal.execution
+.steps.AbstractCapture
+StateBeforeExecutionSt
+ep.execute(AbstractCap
+tureStateBeforeExecuti
+onStep.java:64)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AbstractCapture
+StateBeforeExecutionSt
+ep.execute(AbstractCap
+tureStateBeforeExecuti
+onStep.java:43)
+[   +1 ms] 	at org.gra
+dle.internal.execution
+.steps.AbstractSkipEmp
+tyWorkStep.executeWith
+NonEmptySources(Abstra
+ctSkipEmptyWorkStep.ja
+va:125)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AbstractSkipEmp
+tyWorkStep.execute(Abs
+tractSkipEmptyWorkStep
+.java:56)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AbstractSkipEmp
+tyWorkStep.execute(Abs
+tractSkipEmptyWorkStep
+.java:36)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.legacy.MarkSnap
+shottingInputsStartedS
+tep.execute(MarkSnapsh
+ottingInputsStartedSte
+p.java:38)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.LoadPreviousExe
+cutionStateStep.execut
+e(LoadPreviousExecutio
+nStateStep.java:36)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.LoadPreviousExe
+cutionStateStep.execut
+e(LoadPreviousExecutio
+nStateStep.java:23)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.HandleStaleOutp
+utsStep.execute(Handle
+StaleOutputsStep.java:
+75)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.HandleStaleOutp
+utsStep.execute(Handle
+StaleOutputsStep.java:
+41)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AssignMutableWo
+rkspaceStep.lambda$exe
+cute$0(AssignMutableWo
+rkspaceStep.java:35)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.TaskExecuti
+on$4.withWorkspace(Tas
+kExecution.java:289)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AssignMutableWo
+rkspaceStep.execute(As
+signMutableWorkspaceSt
+ep.java:31)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.AssignMutableWo
+rkspaceStep.execute(As
+signMutableWorkspaceSt
+ep.java:22)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ChoosePipelineS
+tep.execute(ChoosePipe
+lineStep.java:40)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ChoosePipelineS
+tep.execute(ChoosePipe
+lineStep.java:23)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteWorkBuil
+dOperationFiringStep.l
+ambda$execute$2(Execut
+eWorkBuildOperationFir
+ingStep.java:67)
+[        ] 	at java.ba
+se/java.util.Optional.
+orElseGet(Unknown 
+Source)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteWorkBuil
+dOperationFiringStep.e
+xecute(ExecuteWorkBuil
+dOperationFiringStep.j
+ava:67)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.ExecuteWorkBuil
+dOperationFiringStep.e
+xecute(ExecuteWorkBuil
+dOperationFiringStep.j
+ava:39)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.IdentityCacheSt
+ep.execute(IdentityCac
+heStep.java:46)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.IdentityCacheSt
+ep.execute(IdentityCac
+heStep.java:34)
+[   +1 ms] 	at org.gra
+dle.internal.execution
+.steps.IdentifyStep.ex
+ecute(IdentifyStep.jav
+a:48)
+[        ] 	at org.gra
+dle.internal.execution
+.steps.IdentifyStep.ex
+ecute(IdentifyStep.jav
+a:35)
+[        ] 	at org.gra
+dle.internal.execution
+.impl.DefaultExecution
+Engine$1.execute(Defau
+ltExecutionEngine.java
+:64)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ExecuteActi
+onsTaskExecuter.execut
+eIfValid(ExecuteAction
+sTaskExecuter.java:127
+)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ExecuteActi
+onsTaskExecuter.execut
+e(ExecuteActionsTaskEx
+ecuter.java:116)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ProblemsTas
+kPathTrackingTaskExecu
+ter.execute(ProblemsTa
+skPathTrackingTaskExec
+uter.java:41)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.FinalizePro
+pertiesTaskExecuter.ex
+ecute(FinalizeProperti
+esTaskExecuter.java:46
+)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.ResolveTask
+ExecutionModeExecuter.
+execute(ResolveTaskExe
+cutionModeExecuter.jav
+a:51)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.SkipTaskWit
+hNoActionsExecuter.exe
+cute(SkipTaskWithNoAct
+ionsExecuter.java:57)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.SkipOnlyIfT
+askExecuter.execute(Sk
+ipOnlyIfTaskExecuter.j
+ava:74)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.CatchExcept
+ionTaskExecuter.execut
+e(CatchExceptionTaskEx
+ecuter.java:36)
+[   +9 ms] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter$1.execute
+Task(EventFiringTaskEx
+ecuter.java:77)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter$1.call(Ev
+entFiringTaskExecuter.
+java:55)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter$1.call(Ev
+entFiringTaskExecuter.
+java:52)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$CallableBuildO
+perationWorker.execute
+(DefaultBuildOperation
+Runner.java:210)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$CallableBuildO
+perationWorker.execute
+(DefaultBuildOperation
+Runner.java:205)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:67)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner$2.execute(Defa
+ultBuildOperationRunne
+r.java:60)
+[   +1 ms] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:167)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.execute(Defaul
+tBuildOperationRunner.
+java:60)
+[        ] 	at org.gra
+dle.internal.operation
+s.DefaultBuildOperatio
+nRunner.call(DefaultBu
+ildOperationRunner.jav
+a:54)
+[        ] 	at org.gra
+dle.api.internal.tasks
+.execution.EventFiring
+TaskExecuter.execute(E
+ventFiringTaskExecuter
+.java:52)
+[        ] 	at org.gra
+dle.execution.plan.Loc
+alTaskNodeExecutor.exe
+cute(LocalTaskNodeExec
+utor.java:42)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$InvokeNodeExecut
+orsAction.execute(Defa
+ultTaskExecutionGraph.
+java:331)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$InvokeNodeExecut
+orsAction.execute(Defa
+ultTaskExecutionGraph.
+java:318)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$BuildOperationAw
+areExecutionAction.lam
+bda$execute$0(DefaultT
+askExecutionGraph.java
+:314)
+[        ] 	at org.gra
+dle.internal.operation
+s.CurrentBuildOperatio
+nRef.with(CurrentBuild
+OperationRef.java:85)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$BuildOperationAw
+areExecutionAction.exe
+cute(DefaultTaskExecut
+ionGraph.java:314)
+[        ] 	at org.gra
+dle.execution.taskgrap
+h.DefaultTaskExecution
+Graph$BuildOperationAw
+areExecutionAction.exe
+cute(DefaultTaskExecut
+ionGraph.java:303)
+[        ] 	at org.gra
+dle.execution.plan.Def
+aultPlanExecutor$Execu
+torWorker.execute(Defa
+ultPlanExecutor.java:4
+59)
+[        ] 	at org.gra
+dle.execution.plan.Def
+aultPlanExecutor$Execu
+torWorker.run(DefaultP
+lanExecutor.java:376)
+[        ] 	at org.gra
+dle.internal.concurren
+t.ExecutorPolicy$Catch
+AndRecordFailures.onEx
+ecute(ExecutorPolicy.j
+ava:64)
+[   +2 ms] 	at org.gra
+dle.internal.concurren
+t.AbstractManagedExecu
+tor$1.run(AbstractMana
+gedExecutor.java:48)
+[        ] 	at java.ba
+se/java.util.concurren
+t.ThreadPoolExecutor.r
+unWorker(Unknown 
+Source)
+[        ] 	at java.ba
+se/java.util.concurren
+t.ThreadPoolExecutor$W
+orker.run(Unknown 
+Source)
+[        ] 	at java.ba
+se/java.lang.Thread.ru
+n(Unknown Source)
+[        ] BUILD 
+FAILED in 8s
+[        ] Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+[        ] You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+[        ] For more on this, please refer to https://docs.gradle.org/8.14/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+[        ] 5 actionable tasks: 1 executed, 4 up-to-date
+[  +11 ms] Watched directory hierarchies: [C:\flutter\flutter\flutter\packages\flutter_tools\gradle, C:\Users\PC\Desktop\PROJECTS\SYNAPSE PROJECT\invoicesnap-mobile\android]
+[ +135 ms] Running Gradle task 'assembleDebug'... (completed in 8.8s)
+[ +103 ms] "flutter apk" took 10,457ms.
+[ +158 ms] Gradle 
+task assembleDebug 
+failed with exit code 
+1
+[        ] 
+           #0      
+throwToolExit (package
+:flutter_tools/src/bas
+e/common.dart:34:3)
+           #1      And
+roidGradleBuilder.buil
+dGradleApp (package:fl
+utter_tools/src/androi
+d/gradle.dart:592:7)
+           
+<asynchronous 
+suspension>
+           #2      And
+roidGradleBuilder.buil
+dApk (package:flutter_
+tools/src/android/grad
+le.dart:234:5)
+           
+<asynchronous 
+suspension>
+           #3      Bui
+ldApkCommand.runComman
+d (package:flutter_too
+ls/src/commands/build_
+apk.dart:131:5)
+           
+<asynchronous 
+suspension>
+           #4      Flu
+tterCommand.run.<anony
+mous closure> (package
+:flutter_tools/src/run
+ner/flutter_command.da
+rt:1559:27)
+           
+<asynchronous 
+suspension>
+           #5      App
+Context.run.<anonymous
+ closure> (package:flu
+tter_tools/src/base/co
+ntext.dart:154:19)
+           
+<asynchronous 
+suspension>
+           #6      Com
+mandRunner.runCommand 
+(package:args/command_
+runner.dart:212:13)
+           
+<asynchronous 
+suspension>
+           #7      Flu
+tterCommandRunner.runC
+ommand.<anonymous 
+closure> (package:flut
+ter_tools/src/runner/f
+lutter_command_runner.
+dart:487:9)
+           
+<asynchronous 
+suspension>
+           #8      App
+Context.run.<anonymous
+ closure> (package:flu
+tter_tools/src/base/co
+ntext.dart:154:19)
+           
+<asynchronous 
+suspension>
+           #9      Flu
+tterCommandRunner.runC
+ommand (package:flutte
+r_tools/src/runner/flu
+tter_command_runner.da
+rt:422:5)
+           
+<asynchronous 
+suspension>
+           #10     
+run.<anonymous 
+closure>.<anonymous 
+closure> (package:flut
+ter_tools/runner.dart:
+104:11)
+           
+<asynchronous 
+suspension>
+           #11     App
+Context.run.<anonymous
+ closure> (package:flu
+tter_tools/src/base/co
+ntext.dart:154:19)
+           
+<asynchronous 
+suspension>
+           #12     
+main (package:flutter_
+tools/executable.dart:
+103:3)
+           
+<asynchronous 
+suspension>
+
+
+[        ] Running 1 shutdown hook
+[   +7 ms] Shutdown hooks complete
+[ +279 ms] exiting with code 1

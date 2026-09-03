@@ -1,0 +1,64 @@
+﻿Running Gradle task 'assembleDebug'...                          
+flutter : 
+At line:1 char:1
++ flutter build apk 
+--debug 
+--target-platform 
+android-arm64 
+--no-pub >  ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (:String) [   
+ ], RemoteExceptio    
+n
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+FAILURE: Build failed 
+with an exception.
+
+* Where:
+Build file 'C:\Users\P
+C\Desktop\PROJECTS\SYN
+APSE PROJECT\invoicesn
+ap-mobile\android\buil
+d.gradle.kts' line: 1
+
+* What went wrong:
+Error resolving 
+plugin [id: 'dev.flutt
+er.flutter-gradle-plug
+in', version: 
+'1.0.0', apply: false]
+> The request for 
+this plugin could not 
+be satisfied because 
+the plugin is already 
+on the classpath with 
+an unknown version, 
+so compatibility 
+cannot be checked.
+
+* Try:
+> Run with 
+--stacktrace option 
+to get the stack 
+trace.
+> Run with --info or 
+--debug option to get 
+more log output.
+> Run with --scan to 
+get full insights.
+> Get more help at htt
+ps://help.gradle.org.
+
+BUILD FAILED in 3s
+Running Gradle task 'assembleDebug'...                              4.1s
+Gradle task 
+assembleDebug failed 
+with exit code 1
