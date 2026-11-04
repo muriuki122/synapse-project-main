@@ -4,10 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:invoicesnap/core/app_colors.dart';
 import 'package:invoicesnap/models/invoice.dart';
+import 'package:invoicesnap/providers/invoice_provider.dart';
 import 'package:invoicesnap/screens/invoice/pending_invoices_screen.dart';
 import 'package:invoicesnap/services/invoice_sharing_service.dart';
 import 'package:invoicesnap/services/offline_queue_service.dart';
 import 'package:invoicesnap/services/send_history_service.dart';
+import 'package:provider/provider.dart';
 
 /// Notification centre reachable from the dashboard bell.
 ///
@@ -83,17 +85,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
 
     final bool isWhatsApp = event['channel'] == 'whatsapp';
-    final String channelLabel = isWhatsApp ? 'WhatsApp' : 'Email';
-    final String invoiceNumber =
-        event['invoiceNumber']?.toString() ?? 'unknown';
 
     setState(() => _isLoading = true);
     try {
       final Invoice invoice = Invoice.fromJson(snapshot);
-      if (isWhatsApp) {
-        await InvoiceSharingService.shareViaWhatsApp(invoice);
-      } else {
-        await InvoiceSharingService.shareViaEmail(invoice);
+      final outcome = isWhatsApp
+          ? await InvoiceSharingService.shareViaWhatsApp(invoice)
+          : await InvoiceSharingService.shareViaEmail(invoice);
+      if (mounted) {
+        Provider.of<InvoiceProvider>(context, listen: false)
+            .replaceInvoice(outcome.invoice);
       }
 
       // Remove the old failed/pending entry: a fresh one was just recorded
@@ -101,11 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       await SendHistoryService.removeEntry(event['id'].toString());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content:
-                Text('Retrying Invoice #$invoiceNumber via $channelLabel...'),
-            duration: const Duration(seconds: 2),
-          ),
+          SnackBar(content: Text(outcome.message)),
         );
       }
     } catch (e) {

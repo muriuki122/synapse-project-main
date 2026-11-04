@@ -18,7 +18,6 @@ from app.core.security import (
 )
 from app.models.models import User
 from app.schemas.user import UserRegister, UserResponse, UserUpdate
-from app.services.etims import EtimsService
 from app.schemas.token import Token, TokenRefresh
 
 # --- Router Definition ---
@@ -258,31 +257,9 @@ async def update_profile(
     # Update fields
     update_data = profile_data.model_dump(exclude_unset=True)
     
-    # Check if eTIMS initialization is needed
-    # We trigger it if KRA PIN is provided for the first time or if it changes
-    needs_etims_init = False
-    if "kra_pin" in update_data and update_data["kra_pin"] != current_user.kra_pin:
-        needs_etims_init = True
-    elif "etims_branch_id" in update_data and update_data["etims_branch_id"] != current_user.etims_branch_id:
-        needs_etims_init = True
-    
     # Apply initial updates
     for key, value in update_data.items():
         setattr(current_user, key, value)
-    
-    if needs_etims_init and current_user.kra_pin:
-        from app.services.etims import EtimsService
-        # Use default "00" if branch_id is not set
-        branch_id = current_user.etims_branch_id or "00"
-        
-        init_result = await EtimsService.initialize_device(current_user.kra_pin, branch_id)
-        
-        if init_result["status"] == "SUCCESS":
-            current_user.etims_device_sn = init_result["device_sn"]
-            current_user.etims_vscu_key = init_result["vscu_key"]
-        else:
-            # We don't block the profile update, but we could log the error
-            print(f"eTIMS Init Failed: {init_result.get('error')}")
 
     db.add(current_user)
     db.commit()
@@ -295,24 +272,14 @@ async def sync_etims_invoices(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """
-    Simulates "detecting" invoices from eTIMS once a PIN is active.
-    """
-    if not current_user.kra_pin or not current_user.etims_vscu_key:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="eTIMS not initialized. Please set your KRA PIN in your profile."
-        )
-    
-    # 1. Fetch detected invoices from sync service
-    detected_invoices = await EtimsService.fetch_external_invoices(current_user.kra_pin)
-    
-    # 2. Return them to the client for confirmation/import
-    return {
-        "status": "SUCCESS",
-        "message": f"Detected {len(detected_invoices)} invoices from eTIMS.",
-        "invoices": detected_invoices
-    }
+    """Retired fake importer, kept only to fail safely for old clients."""
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail=(
+            "Historical invoice import is not available. eTIMS status is now "
+            "managed through /api/v1/etims."
+        ),
+    )
 
 # --- eTIMS Signing Endpoint ---
 @router.post("/etims/sign")
@@ -321,14 +288,15 @@ async def sign_invoice_with_etims(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """Retired synchronous signing endpoint.
+
+    Invoices must first exist in InvoiceSnap; submissions are then queued
+    asynchronously through /api/v1/etims/invoices/{invoice_id}/submit.
     """
-    A mock endpoint to simulate eTIMS invoice signing.
-    """
-    if not current_user.etims_vscu_key:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="eTIMS device not initialized. Please complete your profile with KRA PIN and Branch ID."
-        )
-    
-    result = await EtimsService.sign_invoice(invoice_data, current_user.etims_vscu_key)
-    return result
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail=(
+            "Synchronous eTIMS signing has been removed. Save the invoice, "
+            "then queue its eTIMS submission from the invoice screen."
+        ),
+    )

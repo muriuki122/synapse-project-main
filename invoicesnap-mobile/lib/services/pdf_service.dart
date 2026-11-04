@@ -1,12 +1,11 @@
 // lib/services/pdf_service.dart
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:invoicesnap/models/invoice.dart';
 import 'package:invoicesnap/models/invoice_item.dart';
 import 'package:invoicesnap/models/invoice_status.dart';
+import 'package:invoicesnap/utils/image_source.dart';
 
 /// Generates professional, brand-styled invoice and receipt PDFs.
 ///
@@ -430,6 +429,13 @@ class PdfService {
                     style: pw.TextStyle(fontSize: 9, color: _inkSoft),
                   ),
                 ],
+                if ((invoice.clientKraPin ?? '').trim().isNotEmpty) ...[
+                  pw.SizedBox(height: 2),
+                  pw.Text(
+                    'KRA PIN: ${invoice.clientKraPin!.trim()}',
+                    style: pw.TextStyle(fontSize: 9, color: _inkSoft),
+                  ),
+                ],
               ],
             ),
           ),
@@ -622,8 +628,7 @@ class PdfService {
     _DocImages images,
     bool isReceipt,
   ) {
-    final bool hasEtims =
-        invoice.etimsCuNumber != null && invoice.etimsCuNumber!.isNotEmpty;
+    final bool hasEtims = invoice.isEtimsCertified;
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -669,6 +674,7 @@ class PdfService {
   }
 
   static pw.Widget _etimsCard(Invoice invoice) {
+    final submission = invoice.etimsSubmission;
     return pw.Container(
       padding: const pw.EdgeInsets.all(12),
       decoration: pw.BoxDecoration(
@@ -703,22 +709,22 @@ class PdfService {
           ),
           pw.SizedBox(height: 6),
           pw.Text(
-            'Control Unit: ${invoice.etimsCuNumber}',
+            'Control Unit: ${submission?.controlUnitNumber ?? invoice.etimsCuNumber ?? 'N/A'}',
             style: pw.TextStyle(fontSize: 8, color: _inkSoft),
           ),
           pw.SizedBox(height: 2),
           pw.Text(
-            'Signature: ${invoice.etimsSignature ?? 'N/A'}',
+            'Signature: ${submission?.signature ?? invoice.etimsSignature ?? 'N/A'}',
             style: pw.TextStyle(fontSize: 7.5, color: _inkSoft),
           ),
-          if (invoice.etimsQrCode != null) ...[
+          if ((submission?.qrCode ?? invoice.etimsQrCode) != null) ...[
             pw.SizedBox(height: 8),
             pw.Container(
               height: 64,
               width: 64,
               child: pw.BarcodeWidget(
                 barcode: pw.Barcode.qrCode(),
-                data: invoice.etimsQrCode!,
+                data: submission?.qrCode ?? invoice.etimsQrCode!,
               ),
             ),
           ],
@@ -954,9 +960,8 @@ class PdfService {
       return cached;
     }
     try {
-      final File file = File(path);
-      if (await file.exists()) {
-        final Uint8List bytes = await file.readAsBytes();
+      final Uint8List? bytes = await loadImageBytes(path);
+      if (bytes != null && bytes.isNotEmpty) {
         final pw.MemoryImage image = pw.MemoryImage(bytes);
         if (_imageCache.length >= _imageCacheMax) {
           _imageCache.remove(_imageCache.keys.first);

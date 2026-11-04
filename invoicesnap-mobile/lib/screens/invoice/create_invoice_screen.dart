@@ -1,6 +1,8 @@
 import 'dart:async';
-import 'dart:io'; // Added for File class
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:invoicesnap/core/app_colors.dart';
 import 'package:invoicesnap/core/api_config.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -17,11 +19,8 @@ import 'package:invoicesnap/models/invoice_status.dart';
 import 'package:invoicesnap/providers/invoice_provider.dart';
 import 'package:invoicesnap/providers/auth_provider.dart';
 import 'package:invoicesnap/services/currency_service.dart';
-import 'package:invoicesnap/services/etims_service.dart';
-import 'package:connectivity_plus/connectivity_plus.dart'; // Added
 import 'package:invoicesnap/services/notification_service.dart';
 import 'package:invoicesnap/services/invoice_sharing_service.dart';
-import 'package:invoicesnap/services/offline_queue_service.dart';
 import 'package:invoicesnap/utils/currency_converter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,6 +43,7 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
   final _clientEmailController = TextEditingController();
   final _clientPhoneController = TextEditingController();
   final _clientAddressController = TextEditingController();
+  final _clientKraPinController = TextEditingController();
   final _notesController = TextEditingController();
   final _dueDateController = TextEditingController();
 
@@ -64,10 +64,15 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
   bool _isLoading = false;
   DateTime? _dueDate;
 
+  // Conversation context for the AI assistant. Follow-up messages are sent
+  // with the current form values so corrections update the invoice instead of
+  // starting over.
+  final List<Map<String, String>> _aiChatHistory = [];
+
   // Company logo and signature
-  File? _businessLogo;
-  File? _businessSignature;
-  File? _businessAddressImage;
+  String? _businessLogo;
+  String? _businessSignature;
+  String? _businessAddressImage;
 
   @override
   void initState() {
@@ -94,6 +99,7 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
     _clientEmailController.text = inv.clientEmail;
     _clientPhoneController.text = inv.clientPhone;
     _clientAddressController.text = inv.clientAddress;
+    _clientKraPinController.text = inv.clientKraPin ?? '';
     _notesController.text = inv.notes;
     _dueDate = inv.dueDate;
     _dueDateController.text = DateFormat('dd/MM/yyyy').format(inv.dueDate);
@@ -103,16 +109,16 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
     _businessPhoneController.text = inv.businessPhone;
     _businessAddressController.text = inv.businessAddress;
 
-    if (inv.businessLogoUrl != null &&
-        !inv.businessLogoUrl!.startsWith('http')) {
-      _businessLogo = File(inv.businessLogoUrl!);
+    if (inv.businessLogoUrl != null && inv.businessLogoUrl!.isNotEmpty) {
+      _businessLogo = inv.businessLogoUrl;
     }
     if (inv.businessSignatureUrl != null &&
-        !inv.businessSignatureUrl!.startsWith('http')) {
-      _businessSignature = File(inv.businessSignatureUrl!);
+        inv.businessSignatureUrl!.isNotEmpty) {
+      _businessSignature = inv.businessSignatureUrl;
     }
-    if (inv.businessAddressImageUrl != null) {
-      _businessAddressImage = File(inv.businessAddressImageUrl!);
+    if (inv.businessAddressImageUrl != null &&
+        inv.businessAddressImageUrl!.isNotEmpty) {
+      _businessAddressImage = inv.businessAddressImageUrl;
     }
 
     _selectedCurrency = CurrencyService.currencies.firstWhere(
@@ -132,6 +138,7 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
     _clientEmailController.dispose();
     _clientPhoneController.dispose();
     _clientAddressController.dispose();
+    _clientKraPinController.dispose();
     _notesController.dispose();
     _dueDateController.dispose();
     _businessNameController.dispose();
@@ -231,39 +238,9 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
         throw Exception('Company information is incomplete.');
       }
 
-      final String? finalBusinessLogo = _businessLogo?.path ?? user.logoPath;
+      final String? finalBusinessLogo = _businessLogo ?? user.logoPath;
       final String? finalBusinessSignature =
-          _businessSignature?.path ?? user.signaturePath;
-
-      // --- REAL eTIMS SIGNING ---
-      String? etimsSignature;
-      String? etimsCuNumber;
-      String? etimsQrCode;
-      String etimsStatus = 'pending';
-
-      if (user.etimsVscuKey != null && user.etimsVscuKey!.isNotEmpty) {
-        debugPrint('--- INITIATING REAL eTIMS SIGNING ---');
-        try {
-          final etimsService = EtimsService();
-          final signingResult = await etimsService.submitInvoice({
-            'invoice_number': 'INV-${DateTime.now().millisecondsSinceEpoch}',
-            'client_name': _clientNameController.text,
-            'total': _total,
-            'tax_amount': _taxAmount,
-            'items': _items.map((i) => i.toJson()).toList(),
-          });
-
-          if (signingResult['status'] == 'SUCCESS') {
-            etimsSignature = signingResult['signature'];
-            etimsCuNumber = signingResult['cu_number'];
-            etimsQrCode = signingResult['qr_code'];
-            etimsStatus = 'signed';
-            debugPrint('eTIMS Signed Successfully: $etimsCuNumber');
-          }
-        } catch (e) {
-          debugPrint('eTIMS Signing Error: $e');
-        }
-      }
+          _businessSignature ?? user.signaturePath;
 
       final invoice = Invoice(
         id: widget.editingInvoice?.id ?? '', // Use existing ID if editing
@@ -276,6 +253,9 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
         clientEmail: _clientEmailController.text,
         clientPhone: _clientPhoneController.text,
         clientAddress: _clientAddressController.text,
+        clientKraPin: _clientKraPinController.text.trim().isEmpty
+            ? null
+            : _clientKraPinController.text.trim().toUpperCase(),
         items: List.from(_items),
         subtotal: _subtotal,
         taxRate: _taxRate,
@@ -289,81 +269,22 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
         businessAddress: finalBusinessAddress,
         businessLogoUrl: finalBusinessLogo,
         businessSignatureUrl: finalBusinessSignature,
-        businessAddressImageUrl: _businessAddressImage?.path,
-        etimsSignature: etimsSignature ?? widget.editingInvoice?.etimsSignature,
-        etimsCuNumber: etimsCuNumber ?? widget.editingInvoice?.etimsCuNumber,
-        etimsQrCode: etimsQrCode ?? widget.editingInvoice?.etimsQrCode,
-        etimsStatus: etimsStatus != 'pending'
-            ? etimsStatus
-            : (widget.editingInvoice?.etimsStatus ?? 'pending'),
+        businessAddressImageUrl: _businessAddressImage,
+        etimsSignature: widget.editingInvoice?.etimsSignature,
+        etimsCuNumber: widget.editingInvoice?.etimsCuNumber,
+        etimsQrCode: widget.editingInvoice?.etimsQrCode,
+        etimsStatus: widget.editingInvoice?.etimsStatus,
+        etimsSubmission: widget.editingInvoice?.etimsSubmission,
       );
 
       if (!mounted) return;
 
-      // Proactive Connectivity Check
-      final connectivityResult = await Connectivity().checkConnectivity();
-      final bool isOffline =
-          connectivityResult.contains(ConnectivityResult.none);
-
       Invoice? createdInvoice;
 
-      if (isOffline) {
-        debugPrint('Device is offline, saving to offline queue...');
-        await OfflineQueueService.addToQueue(
-            'invoice',
-            widget.editingInvoice != null ? 'update' : 'create',
-            invoice.toJson(),
-            metadata: {'share_intent': 'pending'});
-        createdInvoice = invoice; // Treat as success locally
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content:
-                  Text('Offline: Invoice saved to queue. Syncing when online.'),
-              backgroundColor: Colors.orange,
-              duration: Duration(seconds: 3),
-            ),
-          );
-        }
+      if (widget.editingInvoice != null) {
+        createdInvoice = await invoiceProvider.updateInvoice(invoice);
       } else {
-        try {
-          if (widget.editingInvoice != null) {
-            createdInvoice = await invoiceProvider.updateInvoice(invoice);
-          } else {
-            createdInvoice = await invoiceProvider.createInvoice(invoice);
-          }
-        } catch (e) {
-          // Only catch SocketException or specific network errors if possible
-          // But for generic robustness:
-          if (e.toString().contains('SocketException') ||
-              e is SocketException ||
-              e.toString().contains('Network')) {
-            // --- OFFLINE MODE ---
-            debugPrint('Network error, saving to offline queue... $e');
-
-            await OfflineQueueService.addToQueue(
-                'invoice',
-                widget.editingInvoice != null ? 'update' : 'create',
-                invoice.toJson(),
-                metadata: {'share_intent': 'pending'});
-
-            createdInvoice = invoice; // Treat as success locally
-
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                      'Offline: Invoice saved to queue. Will sync when online.'),
-                  backgroundColor: Colors.orange,
-                  duration: Duration(seconds: 3),
-                ),
-              );
-            }
-          } else {
-            rethrow; // Re-throw if it's not a network error
-          }
-        }
+        createdInvoice = await invoiceProvider.createInvoice(invoice);
       }
 
       if (createdInvoice == null) {
@@ -420,10 +341,11 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
     }
   }
 
-  Future<void> _parseInvoiceText(String text) async {
+  Future<String?> _parseInvoiceText(String text,
+      {bool chatMode = false}) async {
     setState(() => _isLoading = true);
 
-    if (mounted) {
+    if (!chatMode && mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(
@@ -440,17 +362,47 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
         final String baseUrl =
             await ApiConfig.resolveBaseUrl(force: attempt > 0);
         debugPrint('--- AI PARSE REQUEST (attempt ${attempt + 1}) ---');
-        debugPrint('URL: $baseUrl/api/v1/ai/parse-invoice');
+        debugPrint('URL: $baseUrl/api/v1/ai/chat-invoice');
         debugPrint('Text: $text');
         debugPrint('------------------------------------');
 
-        final http.Response response = await http
+        // The dialog adds the user's new message to the visible history before
+        // calling this method. Do not also send that same message as history,
+        // otherwise the model sees it twice and can misinterpret corrections.
+        List<Map<String, String>> requestHistory = List.of(_aiChatHistory);
+        if (requestHistory.isNotEmpty &&
+            requestHistory.last['role'] == 'user' &&
+            requestHistory.last['content'] == text) {
+          requestHistory.removeLast();
+        }
+        if (requestHistory.length > 12) {
+          requestHistory = requestHistory.sublist(requestHistory.length - 12);
+        }
+
+        final Map<String, dynamic> requestBody = {
+          'message': text,
+          'draft': _buildAiDraft(),
+          'history': requestHistory,
+        };
+
+        http.Response response = await http
             .post(
-              Uri.parse('$baseUrl/api/v1/ai/parse-invoice'),
+              Uri.parse('$baseUrl/api/v1/ai/chat-invoice'),
               headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({'text': text}),
+              body: jsonEncode(requestBody),
             )
             .timeout(const Duration(seconds: 60));
+
+        // Older backends only expose the one-shot endpoint.
+        if (response.statusCode == 404 || response.statusCode == 405) {
+          response = await http
+              .post(
+                Uri.parse('$baseUrl/api/v1/ai/parse-invoice'),
+                headers: {'Content-Type': 'application/json'},
+                body: jsonEncode({'text': text}),
+              )
+              .timeout(const Duration(seconds: 60));
+        }
 
         if (response.statusCode != 200) {
           throw Exception(_aiServerErrorMessage(response));
@@ -462,8 +414,12 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
               'The AI returned an unexpected response.');
         }
         final Map<String, dynamic> data = decoded;
+        final Object? rawUpdates = data['updates'];
+        final bool isChatResponse = rawUpdates is Map<String, dynamic>;
+        final Map<String, dynamic> fields =
+            isChatResponse ? Map<String, dynamic>.from(rawUpdates) : data;
 
-        if (!mounted) return;
+        if (!mounted) return null;
         final List<String> filledFields = [];
         final List<String> missingFields = [];
 
@@ -475,9 +431,16 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
           String label, {
           bool required = true,
         }) {
-          final Object? value = data[key];
-          if (value != null && value.toString().trim().isNotEmpty) {
-            controller.text = value.toString().trim();
+          if (!fields.containsKey(key)) return;
+          final Object? value = fields[key];
+          final String text = value?.toString().trim() ?? '';
+          if (text.isNotEmpty) {
+            if (controller.text.trim() != text) {
+              controller.text = text;
+              filledFields.add(label);
+            }
+          } else if (isChatResponse && controller.text.isNotEmpty) {
+            controller.clear();
             filledFields.add(label);
           } else if (required && controller.text.trim().isEmpty) {
             missingFields.add(label);
@@ -559,101 +522,156 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
           );
 
           // Optional extra notes (delivery terms, instructions, etc.).
-          final Object? notes = data['notes'];
-          if (notes != null && notes.toString().trim().isNotEmpty) {
-            _notesController.text = notes.toString().trim();
-            filledFields.add('Notes');
+          if (fields.containsKey('notes')) {
+            final String note = fields['notes']?.toString().trim() ?? '';
+            if (note.isNotEmpty) {
+              if (_notesController.text != note) {
+                _notesController.text = note;
+                filledFields.add('Notes');
+              }
+            } else if (isChatResponse && _notesController.text.isNotEmpty) {
+              _notesController.clear();
+              filledFields.add('Notes');
+            }
           }
 
-          // Due date when the AI found one in the description.
-          final DateTime? dueDate = parseAiDueDate(data['due_date']);
-          if (dueDate != null) {
-            final DateTime today = DateUtils.dateOnly(DateTime.now());
-            final DateTime target =
-                dueDate.isBefore(today) ? today : DateUtils.dateOnly(dueDate);
-            _dueDate = target;
-            _dueDateController.text = DateFormat('dd/MM/yyyy').format(target);
-            filledFields.add('Due Date');
+          // Due date when the AI found or changed one.
+          if (fields.containsKey('due_date')) {
+            final DateTime? dueDate = parseAiDueDate(fields['due_date']);
+            if (dueDate != null) {
+              final DateTime today = DateUtils.dateOnly(DateTime.now());
+              final DateTime target =
+                  dueDate.isBefore(today) ? today : DateUtils.dateOnly(dueDate);
+              _dueDate = target;
+              _dueDateController.text = DateFormat('dd/MM/yyyy').format(target);
+              filledFields.add('Due Date');
+            } else if (isChatResponse && _dueDate != null) {
+              _dueDate = null;
+              _dueDateController.clear();
+              filledFields.add('Due Date');
+            } else if (_dueDate == null && _dueDateController.text.isEmpty) {
+              missingFields.add('Due Date');
+            }
           } else if (_dueDate == null && _dueDateController.text.isEmpty) {
             missingFields.add('Due Date');
           }
 
-          // Currency when the AI detected one the app supports.
-          final Object? aiCurrency = data['currency'];
-          if (aiCurrency != null && aiCurrency.toString().trim().isNotEmpty) {
-            final String wanted = aiCurrency.toString().trim().toUpperCase();
-            for (final Currency currency in CurrencyService.currencies) {
-              if (currency.code.toUpperCase() == wanted) {
-                _selectedCurrency = currency;
-                filledFields.add('Currency');
-                break;
+          // Currency when the AI detected or changed one.
+          if (fields.containsKey('currency')) {
+            final Object? aiCurrency = fields['currency'];
+            if (aiCurrency != null && aiCurrency.toString().trim().isNotEmpty) {
+              final String wanted = aiCurrency.toString().trim().toUpperCase();
+              for (final Currency currency in CurrencyService.currencies) {
+                if (currency.code.toUpperCase() == wanted) {
+                  _selectedCurrency = currency;
+                  filledFields.add('Currency');
+                  break;
+                }
               }
             }
           }
 
           // Line items, or a single "Service/Goods" line from the total.
-          final Object? itemsRaw = data['items'];
-          final bool hasItems = itemsRaw is List && itemsRaw.isNotEmpty;
-          final Object? totalRaw = data['total_amount'];
-          if (hasItems) {
+          if (fields.containsKey('items')) {
+            final Object? itemsRaw = fields['items'];
             _items.clear();
-            for (final Object? item in itemsRaw) {
-              if (item is! Map<String, dynamic>) continue;
-              _items.add(InvoiceItem(
-                description: item['description']?.toString() ?? 'Item',
-                quantity: parseDouble(item['quantity'], 1.0),
-                price: parseDouble(item['price'] ?? item['unit_price'], 0.0),
-              ));
+            if (itemsRaw is List) {
+              for (final Object? item in itemsRaw) {
+                if (item is! Map) continue;
+                final String description =
+                    (item['description']?.toString() ?? '').trim();
+                final double quantity = parseDouble(item['quantity'], 1.0);
+                final double price =
+                    parseDouble(item['price'] ?? item['unit_price'], 0.0);
+                if (description.isEmpty && price <= 0) continue;
+                _items.add(InvoiceItem(
+                  description:
+                      description.isEmpty ? 'Service/Goods' : description,
+                  quantity: quantity <= 0 ? 1.0 : quantity,
+                  price: price,
+                ));
+              }
             }
             if (_items.isEmpty) {
               _items.add(InvoiceItem(
-                description: 'Service/Goods',
+                description: '',
                 quantity: 1.0,
-                price: parseDouble(totalRaw, 0.0),
+                price: 0.0,
               ));
             }
             filledFields.add('Invoice Items (${_items.length})');
-          } else if (totalRaw != null &&
-              totalRaw.toString().trim().isNotEmpty) {
-            _items.clear();
-            _items.add(InvoiceItem(
-              description: 'Service/Goods',
-              quantity: 1.0,
-              price: parseDouble(totalRaw, 0.0),
-            ));
-            filledFields.add('Total Amount');
-          } else {
+          } else if (fields.containsKey('total_amount')) {
+            final Object? totalRaw = fields['total_amount'];
+            final double total = parseDouble(totalRaw, 0.0);
+            final bool hasPricedItems = _items.any(
+              (item) => item.description.trim().isNotEmpty && item.price > 0,
+            );
+            if (total > 0 && !hasPricedItems) {
+              _items.clear();
+              _items.add(InvoiceItem(
+                description: 'Service/Goods',
+                quantity: 1.0,
+                price: total,
+              ));
+              filledFields.add('Total Amount');
+            }
+          } else if (!_items.any(
+            (item) => item.description.trim().isNotEmpty && item.price > 0,
+          )) {
             missingFields.add('Items/Total');
           }
 
           _calculateTotal();
         });
 
-        if (!mounted) return;
-        final String message = filledFields.isNotEmpty
-            ? 'AI Success! Filled: ${filledFields.join(', ')}'
-            : 'AI finished but no new data was found.';
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(message),
-              duration: const Duration(seconds: 5),
-              action: missingFields.isNotEmpty
-                  ? SnackBarAction(
-                      label: 'Fill More',
-                      onPressed: () {
-                        _showSmartFillDialog(
-                          initialText:
-                              'Please provide these details I could not find: '
-                              '${missingFields.join(', ')}. ',
-                        );
-                      },
-                    )
-                  : null,
-            ),
-          );
-        return;
+        if (!mounted) return null;
+
+        final List<String> responseMissing = data['missing_fields'] is List
+            ? (data['missing_fields'] as List)
+                .map((value) => value.toString())
+                .where((value) => value.trim().isNotEmpty)
+                .toList()
+            : <String>[];
+        final List<String> allMissing =
+            responseMissing.isNotEmpty ? responseMissing : missingFields;
+
+        final String? reply = data['assistant_reply']?.toString().trim();
+        String message = reply != null && reply.isNotEmpty
+            ? reply
+            : (filledFields.isNotEmpty
+                ? 'AI Success! Filled: ${filledFields.join(', ')}'
+                : 'AI finished but no new data was found.');
+
+        if (chatMode && allMissing.isNotEmpty) {
+          final String stillNeeded = allMissing.join(', ');
+          if (!message.toLowerCase().contains(stillNeeded.toLowerCase())) {
+            message = '$message\n\nStill needed: $stillNeeded.';
+          }
+        }
+
+        if (!chatMode && mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(message),
+                duration: const Duration(seconds: 5),
+                action: allMissing.isNotEmpty
+                    ? SnackBarAction(
+                        label: 'Fill More',
+                        onPressed: () {
+                          _showSmartFillDialog(
+                            initialText:
+                                'Please provide these details I could not find: '
+                                '${allMissing.join(', ')}. ',
+                          );
+                        },
+                      )
+                    : null,
+              ),
+            );
+        }
+        return message;
       } on SocketException catch (e) {
         lastError = e;
         debugPrint('AI request connection failed (attempt ${attempt + 1}) - '
@@ -664,26 +682,33 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
         debugPrint('AI request timed out (attempt ${attempt + 1}).');
       } on FormatException catch (e) {
         // The response was not readable JSON; retrying will not help.
+        if (mounted) setState(() => _isLoading = false);
+        final String errorMessage = _aiErrorMessage(e);
+        if (chatMode) return errorMessage;
         if (mounted) {
           _showAiError(context, e, text);
         }
-        return;
+        return null;
       } catch (e) {
         // The server answered (e.g. missing AI key or billing error).
+        if (mounted) setState(() => _isLoading = false);
+        final String errorMessage = _aiErrorMessage(e);
+        if (chatMode) return errorMessage;
         if (mounted) {
           _showAiError(context, e, text);
         }
-        return;
+        return null;
       }
     }
 
+    if (mounted) setState(() => _isLoading = false);
+    final Object error =
+        lastError ?? Exception('The AI request failed. Please try again.');
+    if (chatMode) return _aiErrorMessage(error);
     if (mounted) {
-      _showAiError(
-        context,
-        lastError ?? Exception('The AI request failed. Please try again.'),
-        text,
-      );
+      _showAiError(context, error, text);
     }
+    return null;
   }
 
   String _aiServerErrorMessage(http.Response response) {
@@ -745,69 +770,277 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
     return def;
   }
 
-  void _showSmartFillDialog({String? initialText}) {
-    final textController = TextEditingController(text: initialText);
-    if (initialText != null) {
-      // Set cursor to end
-      textController.selection = TextSelection.fromPosition(
-        TextPosition(offset: textController.text.length),
-      );
+  String _aiErrorMessage(Object error) {
+    String message = error.toString();
+    if (message.startsWith('Exception: ')) {
+      message = message.substring('Exception: '.length);
     }
+    if (message.contains('SocketException') ||
+        message.contains('Connection refused') ||
+        message.contains('Failed host lookup') ||
+        message.contains('ClientException')) {
+      return 'I could not reach the AI server. Check your internet connection '
+          'and make sure the backend is running.';
+    }
+    return 'I could not complete that: $message';
+  }
+
+  /// The current form values sent with every assistant message so follow-ups
+  /// like "change that to 10,000" have context.
+  Map<String, dynamic> _buildAiDraft() {
+    return {
+      'client_name': _clientNameController.text.trim(),
+      'client_email': _clientEmailController.text.trim(),
+      'client_phone': _clientPhoneController.text.trim(),
+      'client_address': _clientAddressController.text.trim(),
+      'client_kra_pin': _clientKraPinController.text.trim(),
+      'business_name': _businessNameController.text.trim(),
+      'business_email': _businessEmailController.text.trim(),
+      'business_phone': _businessPhoneController.text.trim(),
+      'business_address': _businessAddressController.text.trim(),
+      'currency': _selectedCurrency.code,
+      'due_date':
+          _dueDate == null ? null : DateFormat('yyyy-MM-dd').format(_dueDate!),
+      'notes': _notesController.text.trim(),
+      'total_amount': _total > 0 ? _total : null,
+      'items': _items
+          .where((item) => item.description.trim().isNotEmpty || item.price > 0)
+          .map((item) => {
+                'description': item.description,
+                'quantity': item.quantity,
+                'price': item.price,
+              })
+          .toList(),
+    };
+  }
+
+  void _showSmartFillDialog({String? initialText}) {
+    final TextEditingController textController =
+        TextEditingController(text: initialText);
+    textController.selection = TextSelection.fromPosition(
+      TextPosition(offset: textController.text.length),
+    );
+    final ScrollController scrollController = ScrollController();
+    bool sending = false;
+
+    if (_aiChatHistory.isEmpty) {
+      _aiChatHistory.add({
+        'role': 'assistant',
+        'content': 'Hi! Tell me who the invoice is for and what you sold. '
+            'You can correct me anytime, for example "actually make it 10,000".',
+      });
+    }
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.auto_awesome, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text('AI Assistant',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Chat with your AI assistant to auto-fill this invoice. You can use natural language, Swahili, or even make typos!',
-              style: GoogleFonts.inter(fontSize: 13, color: Colors.grey[700]),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          void scrollToEnd() {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (scrollController.hasClients) {
+                scrollController.animateTo(
+                  scrollController.position.maxScrollExtent,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                );
+              }
+            });
+          }
+
+          Future<void> send() async {
+            final String message = textController.text.trim();
+            if (message.isEmpty || sending) return;
+
+            textController.clear();
+            setDialogState(() {
+              sending = true;
+              _aiChatHistory.add({'role': 'user', 'content': message});
+            });
+            scrollToEnd();
+
+            String? reply;
+            try {
+              reply = await _parseInvoiceText(message, chatMode: true);
+            } catch (error) {
+              reply = _aiErrorMessage(error);
+            }
+            if (!dialogContext.mounted) return;
+
+            setDialogState(() {
+              _aiChatHistory.add({
+                'role': 'assistant',
+                'content': reply ??
+                    'I could not update the invoice. Please try again.',
+              });
+              sending = false;
+            });
+            scrollToEnd();
+          }
+
+          final List<String> examples = [
+            'To Jane, web design 8000, due in 7 days',
+            'Change the total to 10,000',
+            'Add 2 more items',
+          ];
+
+          return AlertDialog(
+            titlePadding: const EdgeInsets.fromLTRB(24, 20, 12, 0),
+            contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+            actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            title: Row(
+              children: [
+                const Icon(Icons.auto_awesome, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'AI Assistant',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.pop(dialogContext),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: textController,
-              autofocus: true,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText:
-                    "I'm here to help! Just describe the invoice, e.g. 'To Muriuki, 8000 for Web Design'",
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                filled: true,
-                fillColor: Colors.grey[50],
+            content: SizedBox(
+              width: 520,
+              height: (MediaQuery.of(context).size.height * 0.62)
+                  .clamp(300.0, 560.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Describe or edit the invoice in normal language. '
+                    'Follow-ups keep the current form values.',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey[50],
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: ListView.builder(
+                        controller: scrollController,
+                        padding: const EdgeInsets.all(12),
+                        itemCount: _aiChatHistory.length,
+                        itemBuilder: (context, index) {
+                          final Map<String, String> message =
+                              _aiChatHistory[index];
+                          final bool fromUser = message['role'] == 'user';
+                          return Align(
+                            alignment: fromUser
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 9,
+                              ),
+                              constraints: const BoxConstraints(maxWidth: 410),
+                              decoration: BoxDecoration(
+                                color:
+                                    fromUser ? AppColors.primary : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: fromUser
+                                    ? null
+                                    : Border.all(color: Colors.grey.shade200),
+                              ),
+                              child: Text(
+                                message['content'] ?? '',
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  color: fromUser
+                                      ? Colors.white
+                                      : Colors.grey[800],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  if (sending)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: LinearProgressIndicator(minHeight: 2),
+                    ),
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final String example in examples)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ActionChip(
+                              label: Text(example),
+                              onPressed: sending
+                                  ? null
+                                  : () {
+                                      textController.text = example;
+                                      textController.selection =
+                                          TextSelection.fromPosition(
+                                        TextPosition(
+                                          offset: textController.text.length,
+                                        ),
+                                      );
+                                    },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: textController,
+                    autofocus: true,
+                    maxLines: 3,
+                    minLines: 1,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => send(),
+                    decoration: InputDecoration(
+                      hintText:
+                          'e.g. To Muriuki, 8000 for Web Design, due 30/11/2026',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      filled: true,
+                      fillColor: Colors.grey[50],
+                      suffixIcon: IconButton(
+                        tooltip: 'Send',
+                        onPressed: sending ? null : send,
+                        icon: sending
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.send),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-              if (textController.text.isNotEmpty) {
-                _parseInvoiceText(textController.text);
-              }
-            },
-            icon: const Icon(Icons.auto_awesome, size: 16),
-            label: const Text('Auto Fill'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Done'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -885,9 +1118,9 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                   DragDropImagePicker(
                     label: 'Tap or Drop Company Logo Here',
                     initialImage: _businessLogo,
-                    onImageSelected: (file) {
+                    onImageSelected: (source) {
                       setState(() {
-                        _businessLogo = file;
+                        _businessLogo = source;
                       });
                     },
                   ),
@@ -1013,9 +1246,9 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                     label: 'Or Drop Address/Header Image Here',
                     initialImage: _businessAddressImage,
                     height: 80,
-                    onImageSelected: (file) {
+                    onImageSelected: (source) {
                       setState(() {
-                        _businessAddressImage = file;
+                        _businessAddressImage = source;
                         // Clear text validation if image is present?
                         // For now, let's keep both or one required.
                         // I made text optional above if image is there, need to call setState to trigger rebuild/validation check ui?
@@ -1037,9 +1270,9 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                   DragDropImagePicker(
                     label: 'Tap or Drop Signature Here',
                     initialImage: _businessSignature,
-                    onImageSelected: (file) {
+                    onImageSelected: (source) {
                       setState(() {
-                        _businessSignature = file;
+                        _businessSignature = source;
                       });
                     },
                   ),
@@ -1220,6 +1453,33 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
                 maxLines: 2,
                 validator: FormBuilderValidators.required(
                     errorText: 'Please enter client address'),
+              ),
+              const SizedBox(height: 12),
+              FormBuilderTextField(
+                name: 'clientKraPin',
+                controller: _clientKraPinController,
+                textCapitalization: TextCapitalization.characters,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+                  LengthLimitingTextInputFormatter(11),
+                ],
+                decoration: InputDecoration(
+                  labelText: 'Client KRA PIN (optional)',
+                  hintText: 'A123456789Z',
+                  helperText:
+                      'Required for a tax invoice to a registered buyer.',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                validator: (value) {
+                  final pin = (value ?? '').trim().toUpperCase();
+                  if (pin.isEmpty) return null;
+                  if (!RegExp(r'^[A-Z][0-9]{9}[A-Z]$').hasMatch(pin)) {
+                    return 'Use the format A123456789Z';
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 16),
 
@@ -1562,11 +1822,15 @@ class CreateInvoiceScreenState extends State<CreateInvoiceScreen> {
   /// even when the invoice is still pending an offline sync.
   Future<void> _shareInvoice(Invoice invoice, {required bool whatsapp}) async {
     try {
-      if (whatsapp) {
-        await InvoiceSharingService.shareViaWhatsApp(invoice);
-      } else {
-        await InvoiceSharingService.shareViaEmail(invoice);
-      }
+      final outcome = whatsapp
+          ? await InvoiceSharingService.shareViaWhatsApp(invoice)
+          : await InvoiceSharingService.shareViaEmail(invoice);
+      if (!mounted) return;
+      Provider.of<InvoiceProvider>(context, listen: false)
+          .replaceInvoice(outcome.invoice);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(outcome.message)),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

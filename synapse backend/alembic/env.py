@@ -18,11 +18,20 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# --- THIS IS THE CRUCIAL PART ---
-# Import your Base and all models HERE
-# This ensures they are registered with Base.metadata
-from app.database import Base # Import the Base from your database.py
-from app.models.models import User, Invoice, InvoiceItem # Import all your models
+# Import the real Base and every model so autogenerate sees the full schema.
+from app.core.database import Base, DATABASE_URL
+from app.models.models import (  # noqa: F401
+    EtimsConfiguration,
+    EtimsSubmission,
+    Invoice,
+    InvoiceItem,
+    User,
+)
+
+if DATABASE_URL:
+    # Keep the checked-in alembic.ini free of credentials and honour the same
+    # DATABASE_URL used by the application.
+    config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 
 # add your model's MetaData object here
 # for 'autogenerate' support

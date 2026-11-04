@@ -86,9 +86,17 @@ class AuthService {
         }
       } on SocketException {
         lastNetworkError =
-            Exception('Network error. Please check your internet connection. '
-                '(If using USB, run: adb reverse tcp:8000 tcp:8000)');
+            Exception('Cannot reach the InvoiceSnap backend. Start it with '
+                '"--host 0.0.0.0" so the phone can connect, or over USB run: '
+                'adb reverse tcp:8000 tcp:8000');
         debugPrint('Login connection failed (attempt ${attempt + 1}) - '
+            're-discovering backend URL and retrying once.');
+      } on http.ClientException {
+        lastNetworkError =
+            Exception('Cannot reach the InvoiceSnap backend. Check that it is '
+                'running and that this phone is on the same Wi-Fi, or run: '
+                'adb reverse tcp:8000 tcp:8000');
+        debugPrint('Connection failed (attempt ${attempt + 1}) - '
             're-discovering backend URL and retrying once.');
       } on TimeoutException {
         lastNetworkError = Exception('Network error. Please try again.');
@@ -196,9 +204,17 @@ class AuthService {
         }
       } on SocketException {
         lastNetworkError =
-            Exception('Network error. Please check your internet connection. '
-                '(If using USB, run: adb reverse tcp:8000 tcp:8000)');
+            Exception('Cannot reach the InvoiceSnap backend. Start it with '
+                '"--host 0.0.0.0" so the phone can connect, or over USB run: '
+                'adb reverse tcp:8000 tcp:8000');
         debugPrint('Register connection failed (attempt ${attempt + 1}) - '
+            're-discovering backend URL and retrying once.');
+      } on http.ClientException {
+        lastNetworkError =
+            Exception('Cannot reach the InvoiceSnap backend. Check that it is '
+                'running and that this phone is on the same Wi-Fi, or run: '
+                'adb reverse tcp:8000 tcp:8000');
+        debugPrint('Connection failed (attempt ${attempt + 1}) - '
             're-discovering backend URL and retrying once.');
       } on TimeoutException {
         lastNetworkError = Exception('Network error. Please try again.');
@@ -358,7 +374,9 @@ class AuthService {
 
       if (response.statusCode == 200) {
         final userData = jsonDecode(response.body);
-        return User.fromJson(userData);
+        final user = User.fromJson(userData);
+        await _saveUser(user);
+        return user;
       } else if (response.statusCode == 401) {
         final success = await refreshToken();
         if (success) {
@@ -375,7 +393,9 @@ class AuthService {
               .timeout(const Duration(seconds: 10));
           if (retryResponse.statusCode == 200) {
             final userData = jsonDecode(retryResponse.body);
-            return User.fromJson(userData);
+            final user = User.fromJson(userData);
+            await _saveUser(user);
+            return user;
           }
         }
         throw Exception('Session expired. Please log in again.');

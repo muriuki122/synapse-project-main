@@ -3,9 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:file_selector/file_selector.dart' as file_selector;
 import 'dart:typed_data';
-import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb; // <-- MOVED TO TOP
 import 'company_info.dart';
+import '../utils/image_source.dart';
+import '../widgets/common/stored_image.dart';
 
 // ==================== START: PlatformAwareImage Class ====================
 class PlatformAwareImage extends StatelessWidget {
@@ -27,45 +28,15 @@ class PlatformAwareImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // FIX #1: kIsWeb is now defined because the import is at the top
-    if (kIsWeb) {
-      if (imageBytes == null) {
-        return _buildPlaceholder();
-      }
-      return Image.memory(
-        imageBytes!,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (context, error, stack) => _buildErrorWidget(),
-      );
-    }
-
-    if (imagePath != null) {
-      final file = File(imagePath!);
-      if (!file.existsSync()) {
-        return _buildErrorWidget();
-      }
-      return Image.file(
-        file,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (context, error, stack) => _buildErrorWidget(),
-      );
-    }
-
-    if (imageBytes != null) {
-      return Image.memory(
-        imageBytes!,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (context, error, stack) => _buildErrorWidget(),
-      );
-    }
-
-    return _buildPlaceholder();
+    return StoredImage(
+      source: imagePath,
+      imageBytes: imageBytes,
+      width: width,
+      height: height,
+      fit: fit,
+      placeholder: _buildPlaceholder(),
+      errorWidget: _buildErrorWidget(),
+    );
   }
 
   Widget _buildPlaceholder() {
@@ -106,16 +77,19 @@ class _CompanyPageState extends State<CompanyPage> {
   void _handleFilePicked(bool isLogo, file_selector.XFile file) async {
     final String path = file.path;
     final Uint8List bytes = await file.readAsBytes();
+    final String source = kIsWeb || path.isEmpty
+        ? inlineImageSource(bytes, name: file.name)
+        : path;
 
     setState(() {
       if (isLogo) {
         _companyInfo = _companyInfo.copyWith(
-          logoPath: path,
+          logoPath: source,
           logoBytes: bytes,
         );
       } else {
         _companyInfo = _companyInfo.copyWith(
-          signaturePath: path,
+          signaturePath: source,
           signatureBytes: bytes,
         );
       }

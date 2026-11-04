@@ -8,7 +8,12 @@ pluginManagement {
             flutterSdkPath
         }
 
-    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+    val flutterToolsGradlePath = file("flutter_tools_gradle")
+        .takeIf { it.isDirectory }
+        ?.absolutePath
+        ?: "$flutterSdkPath/packages/flutter_tools/gradle"
+
+    includeBuild(flutterToolsGradlePath)
 
     repositories {
         google()

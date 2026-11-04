@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:invoicesnap/core/app_colors.dart';
 import 'package:invoicesnap/providers/auth_provider.dart';
 import 'package:invoicesnap/utils/validators.dart' as auth_validators;
+import 'package:invoicesnap/widgets/auth/auth_shell.dart';
+import 'package:provider/provider.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -80,40 +81,54 @@ class RegisterScreenState extends State<RegisterScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: [
-            const Icon(Icons.info_outline_rounded,
-                color: AppColors.primary, size: 28),
+            const Icon(
+              Icons.info_outline_rounded,
+              color: AppColors.primary,
+              size: 28,
+            ),
             const SizedBox(width: 12),
-            Text('Account Exists',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+            Text(
+              'Account Exists',
+              style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: Text(
           'A workspace is already associated with $email. Would you like to sign in instead?',
-          style: GoogleFonts.inter(color: const Color(0xFF475569), height: 1.5),
+          style: GoogleFonts.inter(
+            color: const Color(0xFF475569),
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel',
-                style: GoogleFonts.inter(
-                    color: const Color(0xFF94A3B8),
-                    fontWeight: FontWeight.w600)),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.inter(
+                color: const Color(0xFF94A3B8),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context); // Close dialog
-              Navigator.pop(context); // Go back to Login Screen
+              Navigator.pop(context);
+              Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                borderRadius: BorderRadius.circular(12),
+              ),
               elevation: 0,
             ),
-            child: Text('Login Now',
-                style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+            child: Text(
+              'Login Now',
+              style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -123,349 +138,182 @@ class RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
+    final errorMessage = authProvider.errorMessage;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: Stack(
-        children: [
-          // 1. Foundation Image
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/invoice_bg.jpg',
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-            ),
-          ),
-
-          // 2. Translucent Professional Wash (Ensures form contrast)
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC).withValues(alpha: 0.88),
+    return AuthShell(
+      cardBuilder: (context, compact) => AuthCard(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthCardHeader(
+                title: 'Create Workspace',
+                subtitle: 'Set up your professional invoicing workspace.',
+                showLogo: !compact,
               ),
-            ),
-          ),
-
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Color(0xFF1E293B), size: 20),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
+              SizedBox(height: compact ? 20 : 28),
+              if (errorMessage != null) ...[
+                AuthErrorBanner(
+                  message: errorMessage,
+                  onDismiss: authProvider.clearError,
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24.0, vertical: 10.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Header
-                        Text(
-                          'Create Workspace',
-                          style: GoogleFonts.outfit(
-                            fontSize: 40,
-                            fontWeight: FontWeight.w900,
-                            color: const Color(0xFF1E293B),
-                            letterSpacing: -1.5,
-                          ),
-                        ),
-                        Text(
-                          'Join thousands of professionals scaling with InvoiceSnap.',
-                          style: GoogleFonts.inter(
-                              fontSize: 15,
-                              color: const Color(0xFF64748B),
-                              fontWeight: FontWeight.w500),
-                        ),
+                SizedBox(height: compact ? 14 : 18),
+              ],
+              LayoutBuilder(
+                builder: (context, fieldConstraints) {
+                  final twoColumn = compact && fieldConstraints.maxWidth >= 300;
+                  final fieldGap = compact ? 12.0 : 18.0;
+                  final fieldWidth = twoColumn
+                      ? (fieldConstraints.maxWidth - fieldGap) / 2
+                      : fieldConstraints.maxWidth;
 
-                        const SizedBox(height: 32),
+                  final identityFields = <Widget>[
+                    AuthTextField(
+                      controller: _nameController,
+                      label: 'Full Name',
+                      hint: compact ? 'Full name' : 'John Doe',
+                      icon: Icons.person_outline_rounded,
+                      keyboardType: TextInputType.name,
+                      textInputAction: TextInputAction.next,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.name],
+                      validator: auth_validators.Validators.validateName,
+                    ),
+                    AuthTextField(
+                      controller: _usernameController,
+                      label: 'Username',
+                      hint: 'johndoe',
+                      icon: Icons.alternate_email_rounded,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.newUsername],
+                      validator: (value) => (value?.trim().length ?? 0) < 3
+                          ? 'Username must be at least 3 characters'
+                          : null,
+                    ),
+                    AuthTextField(
+                      controller: _emailController,
+                      label: 'Work Email',
+                      hint: compact ? 'Email' : 'john@company.com',
+                      icon: Icons.mail_outline_rounded,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.email],
+                      validator: auth_validators.Validators.validateEmail,
+                    ),
+                    AuthTextField(
+                      controller: _phoneController,
+                      label: 'Phone Number',
+                      hint: compact ? 'Phone' : '+254 712 345 678',
+                      icon: Icons.phone_outlined,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      validator: auth_validators.Validators.validatePhone,
+                    ),
+                  ];
 
-                        // Form Card
-                        Container(
-                          padding: const EdgeInsets.all(32),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(32),
-                            boxShadow: [
-                              BoxShadow(
-                                color:
-                                    AppColors.primary.withValues(alpha: 0.04),
-                                blurRadius: 40,
-                                offset: const Offset(0, 20),
-                              ),
-                            ],
-                            border: Border.all(color: const Color(0xFFF1F5F9)),
-                          ),
-                          child: Form(
-                            key: _formKey,
-                            child: Column(
-                              children: [
-                                if (authProvider.errorMessage != null) ...[
-                                  _buildErrorCard(authProvider),
-                                  const SizedBox(height: 24),
-                                ],
-                                _buildPremiumTextField(
-                                  controller: _nameController,
-                                  label: 'Full Name',
-                                  hint: 'John Doe',
-                                  icon: Icons.person_outline_rounded,
-                                  validator:
-                                      auth_validators.Validators.validateName,
-                                ),
-                                const SizedBox(height: 20),
-                                _buildPremiumTextField(
-                                  controller: _usernameController,
-                                  label: 'Username',
-                                  hint: 'johndoe',
-                                  icon: Icons.alternate_email_rounded,
-                                  validator: (value) => (value?.length ?? 0) < 3
-                                      ? 'Min 3 characters'
-                                      : null,
-                                ),
-                                const SizedBox(height: 20),
-                                _buildPremiumTextField(
-                                  controller: _emailController,
-                                  label: 'Work Email',
-                                  hint: 'john@company.com',
-                                  icon: Icons.email_outlined,
-                                  validator:
-                                      auth_validators.Validators.validateEmail,
-                                ),
-                                const SizedBox(height: 20),
-                                _buildPremiumTextField(
-                                  controller: _phoneController,
-                                  label: 'Phone Number',
-                                  hint: '+254...',
-                                  icon: Icons.phone_outlined,
-                                  validator:
-                                      auth_validators.Validators.validatePhone,
-                                ),
-                                const SizedBox(height: 20),
-                                _buildPremiumTextField(
-                                  controller: _passwordController,
-                                  label: 'Password',
-                                  hint: '••••••••',
-                                  icon: Icons.lock_outline_rounded,
-                                  isPassword: true,
-                                  obscureText: _obscurePassword,
-                                  onToggleVisibility: () => setState(() =>
-                                      _obscurePassword = !_obscurePassword),
-                                  validator: auth_validators
-                                      .Validators.validatePassword,
-                                ),
-                                const SizedBox(height: 20),
-                                _buildPremiumTextField(
-                                  controller: _confirmPasswordController,
-                                  label: 'Confirm Password',
-                                  hint: '••••••••',
-                                  icon: Icons.verified_user_outlined,
-                                  isPassword: true,
-                                  obscureText: _obscureConfirmPassword,
-                                  onToggleVisibility: () => setState(() =>
-                                      _obscureConfirmPassword =
-                                          !_obscureConfirmPassword),
-                                  validator: (value) =>
-                                      value != _passwordController.text
-                                          ? 'Passwords do not match'
-                                          : null,
-                                  onSubmitted: (_) => _register(),
-                                ),
-                                const SizedBox(height: 40),
-                                if (authProvider.isLoading)
-                                  const CircularProgressIndicator(
-                                      color: AppColors.primary)
-                                else ...[
-                                  _buildPrimaryButton(
-                                    text: 'Initialize Workspace',
-                                    onPressed: _register,
-                                    color: AppColors.primary,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 32),
-
-                        Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text("Already an expert? ",
-                                  style: GoogleFonts.inter(
-                                      color: const Color(0xFF64748B))),
-                              TextButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: Text(
-                                  "Sign In",
-                                  style: GoogleFonts.inter(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 40),
-                      ],
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: fieldGap,
+                        runSpacing: fieldGap,
+                        children: [
+                          for (final field in identityFields)
+                            SizedBox(width: fieldWidth, child: field),
+                        ],
+                      ),
+                      SizedBox(height: fieldGap),
+                    ],
+                  );
+                },
+              ),
+              AuthTextField(
+                controller: _passwordController,
+                label: 'Password',
+                hint: 'Create a secure password',
+                icon: Icons.lock_outline_rounded,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.newPassword],
+                isPassword: true,
+                obscureText: _obscurePassword,
+                onToggleVisibility: () => setState(
+                  () => _obscurePassword = !_obscurePassword,
+                ),
+                validator: auth_validators.Validators.validatePassword,
+              ),
+              SizedBox(height: compact ? 12 : 18),
+              AuthTextField(
+                controller: _confirmPasswordController,
+                label: 'Confirm Password',
+                hint: 'Re-enter your password',
+                icon: Icons.verified_user_outlined,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                isPassword: true,
+                obscureText: _obscureConfirmPassword,
+                onToggleVisibility: () => setState(
+                  () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please confirm your password';
+                  }
+                  if (value != _passwordController.text) {
+                    return 'Passwords do not match';
+                  }
+                  return null;
+                },
+                onFieldSubmitted: (_) => _register(),
+              ),
+              SizedBox(height: compact ? 20 : 28),
+              AuthPrimaryButton(
+                label: 'Create Workspace',
+                icon: Icons.rocket_launch_rounded,
+                isLoading: authProvider.isLoading,
+                onPressed: _register,
+              ),
+              SizedBox(height: compact ? 16 : 22),
+              const Divider(height: 1, color: Color(0xFFE7EEF7)),
+              SizedBox(height: compact ? 12 : 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 2,
+                runSpacing: 2,
+                children: [
+                  Text(
+                    'Already have a workspace?',
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF52677E),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- Premium Light UI Components ---
-
-  Widget _buildPremiumTextField({
-    required TextEditingController controller,
-    required String label,
-    required String hint,
-    required IconData icon,
-    bool isPassword = false,
-    bool obscureText = false,
-    VoidCallback? onToggleVisibility,
-    String? Function(String?)? validator,
-    Function(String)? onSubmitted,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            color: const Color(0xFF475569),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      minimumSize: const Size(0, 36),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Sign In',
+                      style: GoogleFonts.inter(
+                        color: AppColors.primary,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          style: GoogleFonts.inter(
-              color: const Color(0xFF1E293B), fontWeight: FontWeight.w500),
-          validator: validator,
-          onFieldSubmitted: onSubmitted,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle:
-                GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 14),
-            prefixIcon: Icon(icon, color: const Color(0xFF94A3B8), size: 20),
-            suffixIcon: isPassword
-                ? IconButton(
-                    icon: Icon(
-                        obscureText
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                        color: const Color(0xFF94A3B8),
-                        size: 20),
-                    onPressed: onToggleVisibility,
-                  )
-                : null,
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            contentPadding: const EdgeInsets.symmetric(vertical: 18),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide:
-                  const BorderSide(color: AppColors.primary, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide:
-                  BorderSide(color: Colors.redAccent.withValues(alpha: 0.5)),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPrimaryButton(
-      {required String text,
-      required VoidCallback onPressed,
-      required Color color}) {
-    return Container(
-      width: double.infinity,
-      height: 60,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.2),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          elevation: 0,
-        ),
-        child: Text(text,
-            style:
-                GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700)),
-      ),
-    );
-  }
-
-  Widget _buildErrorCard(AuthProvider provider) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: const Color(0xFFFCA5A5).withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline_rounded,
-              color: Color(0xFFDC2626), size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              provider.errorMessage!,
-              style: GoogleFonts.inter(
-                  color: const Color(0xFF991B1B),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500),
-            ),
-          ),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(Icons.close_rounded,
-                color: Color(0xFFDC2626), size: 18),
-            onPressed: () => provider.clearError(),
-          ),
-        ],
       ),
     );
   }

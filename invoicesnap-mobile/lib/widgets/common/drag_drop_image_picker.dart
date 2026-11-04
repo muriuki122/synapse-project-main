@@ -1,12 +1,14 @@
-import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../utils/image_source.dart';
+
 class DragDropImagePicker extends StatefulWidget {
-  final File? initialImage;
-  final Function(File) onImageSelected;
+  final String? initialImage;
+  final ValueChanged<String> onImageSelected;
   final String label;
   final double height;
 
@@ -25,12 +27,13 @@ class DragDropImagePicker extends StatefulWidget {
 class _DragDropImagePickerState extends State<DragDropImagePicker> {
   final ImagePicker _picker = ImagePicker();
   bool _isDragging = false;
-  File? _image;
+  String? _imageSource;
+  Future<Uint8List?>? _previewFuture;
 
   @override
   void initState() {
     super.initState();
-    _image = widget.initialImage;
+    _setSource(widget.initialImage);
   }
 
   @override
@@ -38,47 +41,83 @@ class _DragDropImagePickerState extends State<DragDropImagePicker> {
     super.didUpdateWidget(oldWidget);
     if (widget.initialImage != oldWidget.initialImage) {
       setState(() {
-        _image = widget.initialImage;
+        _setSource(widget.initialImage);
       });
     }
+  }
+
+  void _setSource(String? source) {
+    _imageSource = source;
+    _previewFuture =
+        source == null || source.isEmpty ? null : loadImageBytes(source);
   }
 
   Future<void> _pickImage() async {
-    final XFile? pickedFile = await _picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 800,
-      maxHeight: 800,
-      imageQuality: 80,
-    );
-
-    if (pickedFile != null) {
-      final file = File(pickedFile.path);
-      setState(() {
-        _image = file;
-      });
-      widget.onImageSelected(file);
+    try {
+      final XFile? pickedFile = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 80,
+      );
+      if (pickedFile != null) {
+        await _selectFile(pickedFile);
+      }
+    } catch (error) {
+      _showError('Could not open the selected image: $error');
     }
   }
 
-  void _processDroppedFiles(List<XFile> files) {
-    if (files.isEmpty) return;
-
-    // Take the first file
-    final droppedFile = files.first;
-    final file = File(droppedFile.path);
-
-    // Basic validation for image extensions (optional but good UI)
-    final ext = droppedFile.path.split('.').last.toLowerCase();
-    if (['jpg', 'jpeg', 'png', 'webp'].contains(ext)) {
-      setState(() {
-        _image = file;
-      });
-      widget.onImageSelected(file);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please drop an image file (JPG, PNG)')),
-      );
+  Future<void> _processDroppedFiles(List<XFile> files) async {
+    if (files.isEmpty) {
+      return;
     }
+    await _selectFile(files.first);
+  }
+
+  Future<void> _selectFile(XFile file) async {
+    final name = file.name.isNotEmpty ? file.name : file.path;
+    if (!isSupportedImageName(name, mimeType: file.mimeType)) {
+      _showError('Please choose a JPG, PNG, GIF, WEBP, or BMP image.');
+      return;
+    }
+
+    try {
+      String source;
+      if (kIsWeb || file.path.isEmpty) {
+        final bytes = await file.readAsBytes();
+        if (bytes.isEmpty) {
+          _showError('The selected image is empty.');
+          return;
+        }
+        source = inlineImageSource(
+          bytes,
+          name: name,
+          mimeType: file.mimeType,
+        );
+      } else {
+        source = file.path;
+      }
+
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _setSource(source);
+      });
+      widget.onImageSelected(source);
+    } catch (error) {
+      _showError('Could not read the selected image: $error');
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -118,16 +157,13 @@ class _DragDropImagePickerState extends State<DragDropImagePicker> {
                   : BorderStyle.solid, // Could use dash pattern logic if needed
             ),
           ),
-          child: _image != null
+          child: _imageSource != null
               ? ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.file(
-                        _image!,
-                        fit: BoxFit.cover,
-                      ),
+                      _buildPreview(),
                       // Overlay to indicate editable
                       Container(
                         // FIX 2: Replaced withOpacity with withValues
@@ -142,43 +178,84 @@ class _DragDropImagePickerState extends State<DragDropImagePicker> {
                     ],
                   ),
                 )
-              : Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        _isDragging
-                            ? Icons.download
-                            : Icons.add_photo_alternate,
-                        size: 40,
-                        color: _isDragging
-                            ? Theme.of(context).primaryColor
-                            : Colors.grey[600],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _isDragging ? 'Drop Image Here' : widget.label,
-                        style: GoogleFonts.inter(
-                          color: _isDragging
-                              ? Theme.of(context).primaryColor
-                              : Colors.grey[600],
-                          fontWeight:
-                              _isDragging ? FontWeight.bold : FontWeight.normal,
-                        ),
-                      ),
-                      if (!_isDragging) // Show hint only when not dragging
-                        Text(
-                          '(Tap or Drag & Drop)',
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            color: Colors.grey[400],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+              : _buildEmptyState(context),
         ),
       ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 110;
+        final color =
+            _isDragging ? Theme.of(context).primaryColor : Colors.grey[600];
+
+        return Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: compact ? 4 : 8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  _isDragging ? Icons.download : Icons.add_photo_alternate,
+                  size: compact ? 26 : 40,
+                  color: color,
+                ),
+                SizedBox(height: compact ? 3 : 8),
+                Flexible(
+                  child: Text(
+                    _isDragging ? 'Drop Image Here' : widget.label,
+                    maxLines: compact ? 2 : null,
+                    overflow: compact ? TextOverflow.ellipsis : null,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(
+                      fontSize: compact ? 11 : null,
+                      color: color,
+                      fontWeight:
+                          _isDragging ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                ),
+                if (!_isDragging && !compact)
+                  Text(
+                    '(Tap or Drag & Drop)',
+                    style: GoogleFonts.inter(
+                      fontSize: 10,
+                      color: Colors.grey[400],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPreview() {
+    return FutureBuilder<Uint8List?>(
+      future: _previewFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+        }
+        final bytes = snapshot.data;
+        if (bytes == null || bytes.isEmpty) {
+          return Center(
+            child: Icon(Icons.broken_image, color: Colors.grey[600], size: 36),
+          );
+        }
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+        );
+      },
     );
   }
 }

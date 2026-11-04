@@ -11,11 +11,30 @@ from app.core.security import get_current_user
 from app.models.models import User as UserModel
 from app.core.queue import TaskQueue
 from app.core.config import settings
+from app.services.etims_integration import (
+    enqueue_invoice_submission,
+    mark_invoice_changed,
+)
 
 router = APIRouter(
     prefix="/invoices",
     tags=["invoices"]
 )
+
+
+def _queue_etims_for_issued_invoice(db: Session, invoice: InvoiceModel) -> None:
+    """Best-effort background eTIMS queueing after the invoice is committed.
+
+    eTIMS is optional and must never turn a successful invoice save into an
+    error. Drafts are not submitted; an issued/sent/paid invoice is eligible.
+    """
+    if (invoice.status or "").lower() in {"draft", "cancelled"}:
+        return
+    try:
+        enqueue_invoice_submission(db, invoice)
+    except Exception as exc:
+        # The invoice has already been committed and remains fully usable.
+        print(f"eTIMS queueing skipped for invoice {invoice.id}: {exc}")
 
 def _get_owned_invoice(db: Session, invoice_id: str, user_id):
     # The app sends canonical (dashed) UUID strings, while SQLite stores them
@@ -57,6 +76,8 @@ def create_invoice(
     db.add(db_invoice)
     db.commit()
     db.refresh(db_invoice)
+    _queue_etims_for_issued_invoice(db, db_invoice)
+    db.refresh(db_invoice)
     return db_invoice
 
 @router.get("/", response_model=List[InvoiceSchema])
@@ -66,7 +87,14 @@ def read_invoices(
     db: Session = Depends(get_db),
     current_user: UserModel = Depends(get_current_user)
 ):
-    invoices = db.query(InvoiceModel).filter(InvoiceModel.owner_id == current_user.id).offset(skip).limit(limit).all()
+    invoices = (
+        db.query(InvoiceModel)
+        .filter(InvoiceModel.owner_id == current_user.id)
+        .order_by(InvoiceModel.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
     return invoices
 
 @router.get("/{invoice_id}", response_model=InvoiceSchema)
@@ -90,6 +118,10 @@ def update_invoice(
     update_data = invoice_update.dict(exclude_unset=True)
     items_data = update_data.pop('items', None)
 
+    was_sent_to_etims = bool(
+        db_invoice.etims_submission
+        and db_invoice.etims_submission.status in {"certified", "submitted"}
+    )
     for key, value in update_data.items():
         setattr(db_invoice, key, value)
     
@@ -103,8 +135,13 @@ def update_invoice(
             db_item = InvoiceItemModel(**item_data)
             db_invoice.items.append(db_item)
 
+    if was_sent_to_etims:
+        mark_invoice_changed(db, db_invoice)
     db.commit()
     db.refresh(db_invoice)
+    if not was_sent_to_etims:
+        _queue_etims_for_issued_invoice(db, db_invoice)
+        db.refresh(db_invoice)
     return db_invoice
 
 @router.put("/{invoice_id}/share", response_model=InvoiceSchema)

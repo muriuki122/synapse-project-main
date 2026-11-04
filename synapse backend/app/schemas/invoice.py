@@ -8,6 +8,9 @@ class InvoiceItemBase(BaseModel):
     description: str
     quantity: float
     unit_price_cents: int
+    kra_item_code: Optional[str] = None
+    kra_item_class_code: Optional[str] = None
+    kra_unit_code: Optional[str] = None
 
 
 class InvoiceItemCreate(InvoiceItemBase):
@@ -25,6 +28,7 @@ class InvoiceBase(BaseModel):
     client_name: str
     currency: str
     notes: Optional[str] = ""
+    client_kra_pin: Optional[str] = None
 
 
 class InvoiceCreate(InvoiceBase):

@@ -37,6 +37,12 @@ class ApiConfig {
   static String? _resolved;
   static Future<String>? _inFlight;
 
+  /// Clears the in-memory URL so the next request re-reads saved settings.
+  static void reset() {
+    _resolved = null;
+    _inFlight = null;
+  }
+
   /// Synchronous view of the current best URL. Before [resolveBaseUrl]
   /// finishes this is the platform default for the build.
   static String get baseUrl => _resolved ?? defaultBaseUrl;
@@ -93,11 +99,16 @@ class ApiConfig {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // 1. An explicit URL saved from the in-app settings always wins.
+      // 1. A saved URL wins only while it is reachable. A stale manual value
+      //    must not prevent USB/LAN auto-discovery from recovering.
       final manual = prefs.getString(_manualUrlKey);
       if (manual != null && manual.isNotEmpty) {
-        _resolved = manual;
-        return manual;
+        if (await _isReachable(manual)) {
+          _resolved = manual;
+          return manual;
+        }
+        debugPrint(
+            'ApiConfig: saved URL $manual is unreachable - auto-discovering.');
       }
 
       // 2. Reuse a previously discovered working URL on later launches, but

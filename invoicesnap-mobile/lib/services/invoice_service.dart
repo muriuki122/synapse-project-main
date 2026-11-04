@@ -131,7 +131,8 @@ class InvoiceService {
         // If the server has no record for this invoice yet (e.g. it was
         // created while offline), promote the save to a create instead of
         // failing.
-        if (response.statusCode == 404) {
+        if (response.statusCode == 404 &&
+            (!invoice.isSynced || invoice.id.startsWith('local_'))) {
           debugPrint(
               'Invoice ${invoice.id} was not found on the server; creating it instead.');
           return await createInvoice(invoice);

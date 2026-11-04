@@ -20,8 +20,30 @@ services:
     build: .
     env_file:
       - .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/invoicesnap
+      QUEUE_DB_URL: sqlite:////app/data/task_queue.db
     ports:
       - "8000:8000"
+    volumes:
+      - queue-data:/app/data
     depends_on:
       db:
         condition: service_healthy
+
+  worker:
+    build: .
+    command: ["python", "-m", "app.workers.worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/invoicesnap
+      QUEUE_DB_URL: sqlite:////app/data/task_queue.db
+    volumes:
+      - queue-data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  queue-data:

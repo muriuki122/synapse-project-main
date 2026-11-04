@@ -2,25 +2,26 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:invoicesnap/services/account_scope.dart';
 import 'package:invoicesnap/services/notification_service.dart';
 
-/// Keeps a permanent, per-device history of every invoice/receipt share
-/// attempt (WhatsApp or email) together with its outcome.
+/// Keeps a permanent, per-account history of every invoice/receipt share.
 ///
 /// Status meanings:
-/// - `sent`: the WhatsApp/email share sheet was opened for the invoice.
-/// - `pending`: the share sheet was opened while the device was offline, so
-///   delivery could not be confirmed. The user is reminded via the bell.
-/// - `failed`: an error happened before the share sheet opened.
+/// - `sent`: the PDF was handed to the chosen WhatsApp/email flow.
+/// - `failed`: an error happened before the share flow opened.
 /// - `dismissed`: the share sheet was opened but closed before sending.
+///
+/// The app cannot observe final delivery inside WhatsApp or an email client, so
+/// device connectivity alone must never turn a completed share into "pending".
 class SendHistoryService {
   SendHistoryService._();
 
   static const String dbName = 'send_history.db';
-  static const int dbVersion = 1;
+  static const int dbVersion = 2;
 
   static Database? _database;
-  static bool _loaded = false;
+  static String? _loadedForUserId;
 
   /// Number of share events that need the user's attention (pending/failed
   /// and not yet seen). Drives the notification bell badge.
@@ -41,6 +42,7 @@ class SendHistoryService {
         await db.execute('''
           CREATE TABLE send_history(
             id TEXT PRIMARY KEY,
+            owner_id TEXT,
             type TEXT NOT NULL,
             invoice_id TEXT,
             invoice_number TEXT NOT NULL,
@@ -56,45 +58,102 @@ class SendHistoryService {
           )
         ''');
         await db.execute(
-            'CREATE INDEX idx_send_history_created ON send_history(created_at DESC)');
+          'CREATE INDEX idx_send_history_owner_created '
+          'ON send_history(owner_id, created_at DESC)',
+        );
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            'ALTER TABLE send_history ADD COLUMN owner_id TEXT',
+          );
+          final String? owner = await AccountScope.currentUserId();
+          if (owner != null) {
+            await db.update(
+              'send_history',
+              {'owner_id': owner},
+              where: 'owner_id IS NULL',
+            );
+          }
+
+          // Older versions labelled a successful share as "pending" only
+          // because the phone was offline. The share flow had already opened,
+          // so preserve the actual outcome instead of leaving false alerts.
+          await db.update(
+            'send_history',
+            {'status': 'sent', 'is_read': 1},
+            where: "status = 'pending'",
+          );
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_send_history_owner_created '
+            'ON send_history(owner_id, created_at DESC)',
+          );
+        }
+      },
+      onOpen: (db) async {
+        // Older builds wrote "pending" whenever connectivity was missing,
+        // even though the WhatsApp/email handoff had already completed. Repair
+        // those legacy rows on every launch, including databases that were
+        // already upgraded once before this fix.
+        await db.update(
+          'send_history',
+          {'status': 'sent', 'is_read': 1},
+          where: "status = 'pending'",
+        );
       },
     );
   }
 
-  /// Loads the persisted badge count so the bell shows the right number as
-  /// soon as the dashboard appears. Safe to call more than once.
+  /// Loads the badge count for the signed-in account.
   static Future<void> ensureLoaded() async {
-    if (_loaded) return;
     try {
+      final String? owner = await AccountScope.currentUserId();
+      if (_loadedForUserId == owner) return;
       await _db;
-      await _refreshBadge();
+      await _refreshBadge(owner);
+      _loadedForUserId = owner;
     } catch (e) {
       debugPrint('SendHistoryService: load failed: $e');
-    } finally {
-      _loaded = true;
+      pendingBadgeCount.value = 0;
     }
   }
 
-  /// Appends one share event to the history.
+  /// Appends one share event to the current account's history.
   static Future<void> record({
-    required String type, // 'invoice' or 'receipt'
+    required String type,
     String? invoiceId,
     required String invoiceNumber,
     String? clientName,
     double? amount,
     String? currency,
-    required String channel, // 'whatsapp' or 'email'
-    required String status, // sent | pending | failed | dismissed
+    required String channel,
+    required String status,
     String? message,
     Map<String, dynamic>? snapshot,
   }) async {
     try {
+      final String? owner = await AccountScope.currentUserId();
+      if (owner == null) return;
       final db = await _db;
       final int now = DateTime.now().millisecondsSinceEpoch;
+
+      // A later successful share resolves an old pending/failed attempt for
+      // the same invoice and channel instead of leaving contradictory badges.
+      if (status == 'sent') {
+        await db.update(
+          'send_history',
+          {'status': 'sent', 'is_read': 1},
+          where:
+              "owner_id = ? AND invoice_number = ? AND channel = ? AND status IN ('pending', 'failed')",
+          whereArgs: [owner, invoiceNumber, channel],
+        );
+      }
+
       await db.insert(
         'send_history',
         {
-          'id': '$now-$channel-${invoiceNumber.hashCode}',
+          'id': '$now-$channel-${owner.hashCode}-${invoiceNumber.hashCode}',
+          'owner_id': owner,
           'type': type,
           'invoice_id': invoiceId,
           'invoice_number': invoiceNumber,
@@ -110,29 +169,37 @@ class SendHistoryService {
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-      // Keep only the most recent 300 events.
       final List<Map<String, dynamic>> old = await db.query(
         'send_history',
         columns: ['id'],
+        where: 'owner_id = ?',
+        whereArgs: [owner],
         orderBy: 'created_at DESC',
         offset: 300,
       );
       for (final Map<String, dynamic> row in old) {
-        await db
-            .delete('send_history', where: 'id = ?', whereArgs: [row['id']]);
+        await db.delete(
+          'send_history',
+          where: 'id = ? AND owner_id = ?',
+          whereArgs: [row['id'], owner],
+        );
       }
-      await _refreshBadge();
+      await _refreshBadge(owner);
+      _loadedForUserId = owner;
     } catch (e) {
       debugPrint('SendHistoryService: record failed: $e');
     }
   }
 
-  /// Returns the newest share events first.
   static Future<List<Map<String, dynamic>>> getHistory() async {
     try {
+      final String? owner = await AccountScope.currentUserId();
+      if (owner == null) return [];
       final db = await _db;
-      final List<Map<String, dynamic>> rows = await db.query(
+      final rows = await db.query(
         'send_history',
+        where: 'owner_id = ?',
+        whereArgs: [owner],
         orderBy: 'created_at DESC',
         limit: 300,
       );
@@ -143,83 +210,95 @@ class SendHistoryService {
     }
   }
 
-  /// Marks every event as read (used when the notification bell is opened).
   static Future<void> markAllRead() async {
     try {
+      final String? owner = await AccountScope.currentUserId();
+      if (owner == null) return;
       final db = await _db;
       await db.update(
         'send_history',
         {'is_read': 1},
-        where: 'is_read = 0',
+        where: 'owner_id = ? AND is_read = 0',
+        whereArgs: [owner],
       );
-      await _refreshBadge();
+      await _refreshBadge(owner);
     } catch (e) {
       debugPrint('SendHistoryService: markAllRead failed: $e');
     }
   }
 
-  /// Deletes a single history entry.
   static Future<void> removeEntry(String id) async {
     try {
+      final String? owner = await AccountScope.currentUserId();
+      if (owner == null) return;
       final db = await _db;
-      await db.delete('send_history', where: 'id = ?', whereArgs: [id]);
-      await _refreshBadge();
+      await db.delete(
+        'send_history',
+        where: 'id = ? AND owner_id = ?',
+        whereArgs: [id, owner],
+      );
+      await _refreshBadge(owner);
     } catch (e) {
       debugPrint('SendHistoryService: removeEntry failed: $e');
     }
   }
 
-  /// Clears the whole history.
   static Future<void> clearAll() async {
     try {
+      final String? owner = await AccountScope.currentUserId();
+      if (owner == null) return;
       final db = await _db;
-      await db.delete('send_history');
-      await _refreshBadge();
+      await db.delete(
+        'send_history',
+        where: 'owner_id = ?',
+        whereArgs: [owner],
+      );
+      await _refreshBadge(owner);
     } catch (e) {
       debugPrint('SendHistoryService: clearAll failed: $e');
     }
   }
 
-  /// Recomputes the bell badge from events that still need attention.
   static Future<void> refreshBadge() async {
     try {
+      final String? owner = await AccountScope.currentUserId();
       await _db;
-      await _refreshBadge();
+      await _refreshBadge(owner);
+      _loadedForUserId = owner;
     } catch (e) {
       debugPrint('SendHistoryService: refreshBadge failed: $e');
     }
   }
 
-  static Future<void> _refreshBadge() async {
+  static Future<void> _refreshBadge(String? owner) async {
+    if (owner == null) {
+      pendingBadgeCount.value = 0;
+      return;
+    }
     final db = await _db;
-    final List<Map<String, dynamic>> results = await db.rawQuery(
+    final results = await db.rawQuery(
       "SELECT COUNT(*) AS count FROM send_history "
-      "WHERE status IN ('pending', 'failed') AND is_read = 0",
+      "WHERE owner_id = ? AND status IN ('failed') AND is_read = 0",
+      [owner],
     );
-    final int count = Sqflite.firstIntValue(results) ?? 0;
-    pendingBadgeCount.value = count;
+    pendingBadgeCount.value = Sqflite.firstIntValue(results) ?? 0;
   }
 
-  /// Fires one local notification telling the user that some invoices were
-  /// not successfully sent. Called when connectivity returns so pending
-  /// sends are not forgotten.
+  /// Fires one local notification for failed shares. A completed share is
+  /// never downgraded to pending merely because connectivity is unavailable.
   static Future<void> notifyPendingSends() async {
     try {
       final List<Map<String, dynamic>> history = await getHistory();
-      final int attention = history
-          .where((e) => e['status'] == 'pending' || e['status'] == 'failed')
-          .length;
-      if (attention == 0) return;
+      final failed = history.where((e) => e['status'] == 'failed').toList();
+      if (failed.isEmpty) return;
 
-      final bool hasWhatsApp = history.any((e) =>
-          (e['status'] == 'pending' || e['status'] == 'failed') &&
-          e['channel'] == 'whatsapp');
+      final bool hasWhatsApp = failed.any((e) => e['channel'] == 'whatsapp');
       final String channelHint = hasWhatsApp ? 'WhatsApp/email' : 'email';
 
       await NotificationService().showSendStatusNotification(
         id: 9001,
         title: 'Invoice send needs attention',
-        body: '$attention invoice(s) were not successfully sent via '
+        body: '${failed.length} invoice(s) could not be shared via '
             '$channelHint. Open the bell icon to review and retry.',
       );
     } catch (e) {

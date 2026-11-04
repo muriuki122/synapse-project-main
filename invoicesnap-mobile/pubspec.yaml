@@ -18,6 +18,8 @@ dependencies:
   provider: ^6.0.5
   shared_preferences: ^2.2.0
   image_picker: ^1.0.2
+  mobile_scanner: ^7.5.0
+  google_mlkit_text_recognition: ^0.17.1
   path_provider: ^2.0.15
   intl: ^0.20.2
   flutter_svg: ^2.0.7
@@ -78,4 +80,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-  
+

@@ -54,31 +54,38 @@ class TaskQueue:
         db_file_path = os.path.abspath(self.db_path.replace("sqlite:///", ""))
         conn = sqlite3.connect(db_file_path)
         cursor = conn.cursor()
-        now = datetime.utcnow().isoformat()
-        
-        cursor.execute(
-            "SELECT id, task_type, payload, attempts FROM tasks WHERE status = 'pending' AND next_retry_at <= ? ORDER BY created_at ASC LIMIT 1",
-            (now,)
-        )
-        task = cursor.fetchone()
-        
-        if task:
-            task_id, task_type, payload, attempts = task
+        try:
+            # BEGIN IMMEDIATE makes the select-and-claim atomic, so two workers
+            # cannot both process the same task.
+            conn.execute("BEGIN IMMEDIATE")
+            now = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S.%f")
             cursor.execute(
-                "UPDATE tasks SET status = 'processing' WHERE id = ?",
-                (task_id,)
+                "SELECT id, task_type, payload, attempts FROM tasks "
+                "WHERE status = 'pending' "
+                "AND (next_retry_at IS NULL OR datetime(next_retry_at) <= datetime(?)) "
+                "ORDER BY created_at ASC LIMIT 1",
+                (now,)
             )
+            task = cursor.fetchone()
+
+            if task:
+                task_id, task_type, payload, attempts = task
+                cursor.execute(
+                    "UPDATE tasks SET status = 'processing' WHERE id = ?",
+                    (task_id,)
+                )
+                conn.commit()
+                return {
+                    "id": task_id,
+                    "type": task_type,
+                    "payload": json.loads(payload),
+                    "attempts": attempts
+                }
+
             conn.commit()
+            return None
+        finally:
             conn.close()
-            return {
-                "id": task_id,
-                "type": task_type,
-                "payload": json.loads(payload),
-                "attempts": attempts
-            }
-        
-        conn.close()
-        return None
 
     def complete_task(self, task_id: int):
         db_file_path = os.path.abspath(self.db_path.replace("sqlite:///", ""))
@@ -95,23 +102,25 @@ class TaskQueue:
         db_file_path = os.path.abspath(self.db_path.replace("sqlite:///", ""))
         conn = sqlite3.connect(db_file_path)
         cursor = conn.cursor()
-        
-        cursor.execute("SELECT attempts FROM tasks WHERE id = ?", (task_id,))
-        attempts = cursor.fetchone()[0]
-        
-        if attempts >= max_attempts:
-            cursor.execute(
-                "UPDATE tasks SET status = 'failed', error_message = ? WHERE id = ?",
-                (error_message, task_id)
-            )
-        else:
-            delay_seconds = (15 * (2 ** attempts))
-            next_retry_time = datetime.utcnow() + timedelta(seconds=delay_seconds)
-            
-            cursor.execute(
-                "UPDATE tasks SET status = 'pending', attempts = attempts + 1, next_retry_at = ?, error_message = ? WHERE id = ?",
-                (next_retry_time, error_message, task_id)
-            )
-        
-        conn.commit()
-        conn.close()
+        try:
+            cursor.execute("SELECT attempts FROM tasks WHERE id = ?", (task_id,))
+            row = cursor.fetchone()
+            attempts = int(row[0] or 0) if row else 0
+
+            if attempts >= max_attempts:
+                cursor.execute(
+                    "UPDATE tasks SET status = 'failed', error_message = ? WHERE id = ?",
+                    (error_message, task_id)
+                )
+            else:
+                delay_seconds = (15 * (2 ** attempts))
+                next_retry_time = datetime.utcnow() + timedelta(seconds=delay_seconds)
+
+                cursor.execute(
+                    "UPDATE tasks SET status = 'pending', attempts = attempts + 1, "
+                    "next_retry_at = ?, error_message = ? WHERE id = ?",
+                    (next_retry_time.strftime("%Y-%m-%d %H:%M:%S.%f"), error_message, task_id)
+                )
+            conn.commit()
+        finally:
+            conn.close()

@@ -1,7 +1,7 @@
-import 'dart:io';
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
+import '../common/stored_image.dart';
 
 class PlatformAwareImage extends StatelessWidget {
   final String? imagePath;
@@ -10,9 +10,8 @@ class PlatformAwareImage extends StatelessWidget {
   final double? height;
   final BoxFit fit;
 
-  // --- FIX IS ON THIS LINE ---
   const PlatformAwareImage({
-    super.key, // <-- Changed from `Key? key` to `super.key`
+    super.key,
     this.imagePath,
     this.imageBytes,
     this.width,
@@ -22,44 +21,15 @@ class PlatformAwareImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      if (imageBytes == null) {
-        return _buildPlaceholder();
-      }
-      return Image.memory(
-        imageBytes!,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (context, error, stack) => _buildErrorWidget(),
-      );
-    }
-
-    if (imagePath != null) {
-      final file = File(imagePath!);
-      if (!file.existsSync()) {
-        return _buildErrorWidget();
-      }
-      return Image.file(
-        file,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (context, error, stack) => _buildErrorWidget(),
-      );
-    }
-
-    if (imageBytes != null) {
-      return Image.memory(
-        imageBytes!,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (context, error, stack) => _buildErrorWidget(),
-      );
-    }
-
-    return _buildPlaceholder();
+    return StoredImage(
+      source: imagePath,
+      imageBytes: imageBytes,
+      width: width,
+      height: height,
+      fit: fit,
+      placeholder: _buildPlaceholder(),
+      errorWidget: _buildErrorWidget(),
+    );
   }
 
   Widget _buildPlaceholder() {

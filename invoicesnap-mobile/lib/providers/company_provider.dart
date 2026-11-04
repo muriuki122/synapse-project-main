@@ -9,7 +9,12 @@ class CompanyProvider with ChangeNotifier {
   CompanyInfo? get companyInfo => _companyInfo;
 
   Future<void> loadCompanyInfo() async {
-    _companyInfo = await _storageService.getCompanyInfo();
+    try {
+      _companyInfo = await _storageService.getCompanyInfo();
+    } catch (error) {
+      debugPrint('Could not load the company profile: $error');
+      _companyInfo = null;
+    }
     notifyListeners();
   }
 
@@ -47,5 +52,10 @@ class CompanyProvider with ChangeNotifier {
       await _storageService.saveCompanyInfo(_companyInfo!);
       notifyListeners();
     }
+  }
+
+  void clear() {
+    _companyInfo = null;
+    notifyListeners();
   }
 }

@@ -1,5 +1,6 @@
 import 'package:invoicesnap/models/invoice_item.dart';
 import 'package:invoicesnap/models/invoice_status.dart';
+import 'package:invoicesnap/models/etims.dart';
 
 class Invoice {
   final String id;
@@ -11,6 +12,7 @@ class Invoice {
   final String clientEmail;
   final String clientPhone;
   final String clientAddress;
+  final String? clientKraPin;
   final List<InvoiceItem> items;
   final double subtotal;
   final double taxRate;
@@ -31,6 +33,7 @@ class Invoice {
   final String? etimsCuNumber;
   final String? etimsQrCode;
   final String? etimsStatus;
+  final EtimsSubmission? etimsSubmission;
   final bool isSynced;
 
   Invoice({
@@ -43,6 +46,7 @@ class Invoice {
     required this.clientEmail,
     required this.clientPhone,
     required this.clientAddress,
+    this.clientKraPin,
     required this.items,
     required this.subtotal,
     required this.taxRate,
@@ -61,6 +65,7 @@ class Invoice {
     this.etimsCuNumber,
     this.etimsQrCode,
     this.etimsStatus,
+    this.etimsSubmission,
     this.isSynced = true,
   });
 
@@ -75,6 +80,7 @@ class Invoice {
       clientEmail: json['client_email'] ?? '',
       clientPhone: json['client_phone'] ?? '',
       clientAddress: json['client_address'] ?? '',
+      clientKraPin: json['client_kra_pin']?.toString(),
       items: (json['items'] as List<dynamic>?)
               ?.map((item) => InvoiceItem.fromJson(item))
               .toList() ??
@@ -96,6 +102,11 @@ class Invoice {
       etimsCuNumber: json['etims_cu_number'],
       etimsQrCode: json['etims_qr_code'],
       etimsStatus: json['etims_status'] ?? 'pending',
+      etimsSubmission: json['etims_submission'] is Map
+          ? EtimsSubmission.fromJson(
+              Map<String, dynamic>.from(json['etims_submission'] as Map),
+            )
+          : null,
       isSynced: json['is_synced'] ?? true,
     );
   }
@@ -111,6 +122,7 @@ class Invoice {
       'client_email': clientEmail,
       'client_phone': clientPhone,
       'client_address': clientAddress,
+      'client_kra_pin': clientKraPin,
       'items': items.map((item) => item.toJson()).toList(),
       'subtotal': subtotal,
       'tax_rate': taxRate,
@@ -143,6 +155,7 @@ class Invoice {
     String? clientEmail,
     String? clientPhone,
     String? clientAddress,
+    String? clientKraPin,
     List<InvoiceItem>? items,
     double? subtotal,
     double? taxRate,
@@ -161,6 +174,7 @@ class Invoice {
     String? etimsCuNumber,
     String? etimsQrCode,
     String? etimsStatus,
+    EtimsSubmission? etimsSubmission,
     bool? isSynced,
   }) {
     return Invoice(
@@ -173,6 +187,7 @@ class Invoice {
       clientEmail: clientEmail ?? this.clientEmail,
       clientPhone: clientPhone ?? this.clientPhone,
       clientAddress: clientAddress ?? this.clientAddress,
+      clientKraPin: clientKraPin ?? this.clientKraPin,
       items: items ?? this.items,
       subtotal: subtotal ?? this.subtotal,
       taxRate: taxRate ?? this.taxRate,
@@ -192,7 +207,12 @@ class Invoice {
       etimsCuNumber: etimsCuNumber ?? this.etimsCuNumber,
       etimsQrCode: etimsQrCode ?? this.etimsQrCode,
       etimsStatus: etimsStatus ?? this.etimsStatus,
+      etimsSubmission: etimsSubmission ?? this.etimsSubmission,
       isSynced: isSynced ?? this.isSynced,
     );
   }
+
+  bool get isEtimsCertified =>
+      etimsSubmission?.isCertified == true &&
+      etimsSubmission?.status == 'certified';
 }

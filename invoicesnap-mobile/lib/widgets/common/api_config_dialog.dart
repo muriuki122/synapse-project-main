@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http; // Added
+import 'package:invoicesnap/core/api_config.dart';
 import 'package:invoicesnap/services/auth_service.dart';
 
 class ApiConfigDialog extends StatefulWidget {
@@ -58,7 +59,7 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
         urlStr.endsWith('/') ? urlStr.substring(0, urlStr.length - 1) : urlStr;
 
     try {
-      final uri = Uri.parse('$url/api/v1/health'); // Or any public endpoint
+      final uri = Uri.parse('$url/test-cors');
       // Using a timeout to fail fast
       final response = await http.get(uri).timeout(const Duration(seconds: 5));
 
@@ -97,6 +98,7 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_baseUrlKey, url);
+      ApiConfig.reset();
 
       if (mounted) {
         Navigator.of(context).pop();
@@ -126,6 +128,8 @@ class _ApiConfigDialogState extends State<ApiConfigDialog> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_baseUrlKey);
+      await prefs.remove('auto_base_url');
+      ApiConfig.reset();
 
       // Reload the default
       final defaultUrl = await _authService.getBaseUrl();

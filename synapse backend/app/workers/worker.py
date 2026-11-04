@@ -24,7 +24,10 @@ from datetime import datetime
 
 from app.core.queue import TaskQueue
 from app.core.config import settings
-from app.services import invoice_service
+from app.services.etims_integration import (
+    process_submission,
+    requeue_due_submissions,
+)
 
 # Setup logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -38,6 +41,8 @@ async def process_task(task):
     try:
         if task['type'] == 'send_invoice':
             logger.info(f"Processing task {task_id}: send_invoice")
+            # Keep PDF/email dependencies out of the eTIMS worker startup path.
+            from app.services import invoice_service
             
             # 1. Save initial record to DB
             invoice_id = invoice_service.save_invoice_to_db(payload, status="processing")
@@ -58,6 +63,17 @@ async def process_task(task):
             
             logger.info(f"Task {task_id} completed successfully.")
             return True
+
+        if task['type'] == 'etims_submit':
+            submission_id = payload.get('submission_id')
+            if not submission_id:
+                raise ValueError('etims_submit task is missing submission_id')
+            logger.info(f"Processing task {task_id}: etims_submit {submission_id}")
+            result = await process_submission(str(submission_id))
+            logger.info(
+                f"eTIMS submission {submission_id} finished with status {result}"
+            )
+            return True
             
     except Exception as e:
         logger.error(f"Task {task_id} failed: {e}")
@@ -69,6 +85,10 @@ def main():
     queue = TaskQueue(settings.queue_db_url)
     
     while True:
+        try:
+            requeue_due_submissions()
+        except Exception:
+            logger.exception("Could not recover due eTIMS retries")
         task = queue.get_next_task()
         if task:
             try:
@@ -76,7 +96,11 @@ def main():
                 asyncio.run(process_task(task))
                 queue.complete_task(task['id'])
             except Exception as e:
-                queue.fail_task(task['id'], str(e))
+                queue.fail_task(
+                    task['id'],
+                    str(e),
+                    max_attempts=settings.etims_max_attempts,
+                )
         else:
             # No tasks, wait for a bit before checking again
             time.sleep(5)

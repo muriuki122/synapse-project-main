@@ -4,8 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:invoicesnap/services/offline_queue_service.dart';
 import 'package:invoicesnap/models/invoice.dart';
+import 'package:invoicesnap/providers/invoice_provider.dart';
 import 'package:invoicesnap/services/invoice_sharing_service.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class PendingInvoicesScreen extends StatefulWidget {
   const PendingInvoicesScreen({super.key});
@@ -150,10 +152,17 @@ class _PendingInvoicesScreenState extends State<PendingInvoicesScreen> {
 
   Future<void> _shareInvoice(Invoice invoice, {required bool whatsapp}) async {
     try {
-      if (whatsapp) {
-        await InvoiceSharingService.shareViaWhatsApp(invoice);
-      } else {
-        await InvoiceSharingService.shareViaEmail(invoice);
+      final outcome = whatsapp
+          ? await InvoiceSharingService.shareViaWhatsApp(invoice)
+          : await InvoiceSharingService.shareViaEmail(invoice);
+      if (!mounted) return;
+      Provider.of<InvoiceProvider>(context, listen: false)
+          .replaceInvoice(outcome.invoice);
+      await _loadQueue();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(outcome.message)),
+        );
       }
     } catch (e) {
       if (!mounted) return;
@@ -179,12 +188,7 @@ class _PendingInvoicesScreenState extends State<PendingInvoicesScreen> {
           TextButton(
             onPressed: () async {
               final navigator = Navigator.of(context);
-              // Note: OfflineQueueService needs a deleteById if we want granular delete
-              // For now, let's assume we can just ignore it or implement it.
-              // I'll add a simple raw query here for speed.
-              final db = await OfflineQueueService.database;
-              await db
-                  .delete('offline_queue', where: 'id = ?', whereArgs: [id]);
+              await OfflineQueueService.deleteQueueItem(id);
               navigator.pop();
               _loadQueue();
             },

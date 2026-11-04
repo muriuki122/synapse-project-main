@@ -68,16 +68,53 @@ class InvoiceCard extends StatelessWidget {
                           color: const Color(0xFF64748B),
                         ),
                       ),
-                      if (invoice.etimsCuNumber != null) ...[
+                      if (invoice.etimsSubmission != null) ...[
                         const SizedBox(height: 4),
-                        Text(
-                          'KRA: ${invoice.etimsCuNumber}',
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            color: Colors.blue,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        Row(
+                          children: [
+                            Icon(
+                              invoice.etimsSubmission!.isCertified
+                                  ? Icons.verified_rounded
+                                  : invoice.etimsSubmission!.needsAttention
+                                      ? Icons.error_outline_rounded
+                                      : Icons.cloud_upload_outlined,
+                              size: 12,
+                              color: invoice.etimsSubmission!.isCertified
+                                  ? Colors.green
+                                  : invoice.etimsSubmission!.needsAttention
+                                      ? Colors.orange
+                                      : Colors.blueGrey,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              invoice.etimsSubmission!.isCertified
+                                  ? 'KRA certified'
+                                  : invoice.etimsSubmission!.displayStatus,
+                              style: GoogleFonts.inter(
+                                fontSize: 10,
+                                color: invoice.etimsSubmission!.isCertified
+                                    ? Colors.green
+                                    : invoice.etimsSubmission!.needsAttention
+                                        ? Colors.orange
+                                        : Colors.blueGrey,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
+                        if (invoice.etimsSubmission!.isCertified &&
+                            invoice.etimsSubmission!.controlUnitNumber !=
+                                null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            'CU: ${invoice.etimsSubmission!.controlUnitNumber}',
+                            style: GoogleFonts.inter(
+                              fontSize: 9,
+                              color: Colors.blue,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
                       if (!invoice.isSynced) ...[
                         const SizedBox(height: 4),

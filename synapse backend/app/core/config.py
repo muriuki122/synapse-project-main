@@ -29,6 +29,23 @@ class Settings(BaseSettings):
     smtp_user: Optional[str] = None
     smtp_password: Optional[str] = None
 
+    # eTIMS is an optional, per-business compliance integration. OSCU uses the
+    # official KRA hosts below. A VSCU installation is reached through the
+    # business's own private/loopback endpoint, which is validated separately.
+    etims_oscu_sandbox_base_url: str = (
+        'https://etims-api-sbx.kra.go.ke/etims-api'
+    )
+    etims_oscu_production_base_url: str = (
+        'https://etims-api.kra.go.ke/etims-api'
+    )
+    etims_vscu_default_base_url: str = 'http://127.0.0.1:8088'
+    # Dedicated key material for encrypting eTIMS device credentials at rest.
+    # Any long random passphrase is accepted. When omitted, a separate key is
+    # derived from SECRET_KEY so existing deployments keep working.
+    etims_encryption_key: Optional[str] = None
+    etims_request_timeout_seconds: float = 20.0
+    etims_max_attempts: int = 10
+
     # --- Pydantic V2 Configuration ---
     # This tells Pydantic to load variables from the .env file
     model_config = ConfigDict(

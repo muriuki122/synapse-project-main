@@ -1,8 +1,11 @@
 // lib/screens/dashboard/dashboard_screen.dart
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:invoicesnap/core/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:invoicesnap/models/invoice_status.dart';
 import 'package:invoicesnap/providers/auth_provider.dart';
 import 'package:invoicesnap/providers/invoice_provider.dart';
 import 'package:invoicesnap/screens/invoice/create_invoice_screen.dart';
@@ -10,7 +13,6 @@ import 'package:invoicesnap/screens/invoice/invoice_list_screen.dart';
 import 'package:invoicesnap/screens/profile/profile_screen.dart';
 import 'package:invoicesnap/screens/invoice/pending_invoices_screen.dart'; // Added
 import 'package:invoicesnap/services/offline_queue_service.dart'; // Added
-import 'package:invoicesnap/services/invoice_share_stats.dart';
 import 'package:invoicesnap/screens/notifications/notifications_screen.dart';
 import 'package:invoicesnap/services/send_history_service.dart';
 import 'package:invoicesnap/core/constants.dart';
@@ -25,15 +27,33 @@ class DashboardScreen extends StatefulWidget {
 
 class DashboardScreenState extends State<DashboardScreen> {
   int _pendingCount = 0; // Added
+  Timer? _queueRefreshTimer;
 
   @override
   void initState() {
     super.initState();
+    OfflineQueueService.revision.addListener(_handleQueueChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<InvoiceProvider>(context, listen: false).loadInvoices();
       _checkPendingQueue(); // Added
-      InvoiceShareStats.ensureLoaded();
       SendHistoryService.ensureLoaded();
+    });
+  }
+
+  @override
+  void dispose() {
+    _queueRefreshTimer?.cancel();
+    OfflineQueueService.revision.removeListener(_handleQueueChanged);
+    super.dispose();
+  }
+
+  void _handleQueueChanged() {
+    _queueRefreshTimer?.cancel();
+    _queueRefreshTimer = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      Provider.of<InvoiceProvider>(context, listen: false).loadInvoices();
+      _checkPendingQueue();
+      SendHistoryService.refreshBadge();
     });
   }
 
@@ -75,7 +95,8 @@ class DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'You have $_pendingCount pending invoices to sync.',
+                'You have $_pendingCount invoice change'
+                '${_pendingCount == 1 ? '' : 's'} waiting to sync.',
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -98,8 +119,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     // Calculate metrics
     final totalInvoiced =
         invoiceProvider.invoices.fold(0.0, (sum, item) => sum + item.total);
-    final etimsStatus =
-        user?.kraPin != null ? "VSCU ACTIVE" : "eTIMS SETUP REQUIRED";
+    final etimsStatus = "eTIMS TAX COMPLIANCE";
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -198,7 +218,12 @@ class DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => invoiceProvider.loadInvoices(),
+        onRefresh: () async {
+          await Future.wait([
+            invoiceProvider.loadInvoices(),
+            _checkPendingQueue(),
+          ]);
+        },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
@@ -294,20 +319,16 @@ class DashboardScreenState extends State<DashboardScreen> {
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: ValueListenableBuilder<int>(
-                      valueListenable: InvoiceShareStats.totalInvoicesSent,
-                      builder: (context, total, _) => _buildStatCard(
-                        label: 'Sent',
-                        value: '$total',
-                        icon: Icons.send_rounded,
-                        color: const Color(0xFF16A34A),
-                      ),
-                    ),
+                  _buildStatCard(
+                    label: 'Sent',
+                    value:
+                        '${invoiceProvider.invoices.where((invoice) => invoice.status == InvoiceStatus.sent || invoice.status == InvoiceStatus.paid).length}',
+                    icon: Icons.send_rounded,
+                    color: const Color(0xFF16A34A),
                   ),
                   const SizedBox(width: 10),
                   _buildStatCard(
-                    label: 'Pending',
+                    label: 'Unsynced',
                     value: '$_pendingCount',
                     icon: Icons.schedule_rounded,
                     color: const Color(0xFFF59E0B),
@@ -343,12 +364,8 @@ class DashboardScreenState extends State<DashboardScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          user?.kraPin != null
-                              ? Icons.verified_user_rounded
-                              : Icons.warning_amber_rounded,
-                          color: user?.kraPin != null
-                              ? AppColors.accentGreenDark
-                              : Colors.amber,
+                          Icons.receipt_long_outlined,
+                          color: AppColors.primary,
                           size: 20,
                         ),
                       ),
@@ -366,9 +383,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                             Text(
-                              user?.kraPin != null
-                                  ? 'All sales are being transmitted to KRA iTax.'
-                                  : 'Setup your KRA PIN and Branch ID to start reporting.',
+                              'Optional KRA integration. Invoice creation, printing and sharing stay available without it.',
                               style: GoogleFonts.inter(
                                 fontSize: 12,
                                 color: const Color(0xFF64748B),

@@ -29,7 +29,6 @@ class UserResponse(BaseModel):
     kra_pin: Optional[str] = None
     etims_branch_id: Optional[str] = "00"
     etims_device_sn: Optional[str] = None
-    etims_vscu_key: Optional[str] = None
     
     class Config:
         from_attributes = True
@@ -39,7 +38,8 @@ class UserUpdate(BaseModel):
     phone_number: Optional[str] = None
     company_name: Optional[str] = None
     address: Optional[str] = None
+    logo_path: Optional[str] = None
+    signature_path: Optional[str] = None
     kra_pin: Optional[str] = None
     etims_branch_id: Optional[str] = None
     etims_device_sn: Optional[str] = None
-    etims_vscu_key: Optional[str] = None

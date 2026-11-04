@@ -24,6 +24,10 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan your KRA eTIMS setup QR code or document for InvoiceSnap onboarding.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Select an eTIMS setup document or image to extract onboarding details.</string>
 		<key>UILaunchStoryboardName</key>
 		<string>LaunchScreen</string>
 		<key>UIMainStoryboardFile</key>

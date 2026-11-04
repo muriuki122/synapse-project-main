@@ -1,9 +1,9 @@
-import 'dart:io'; // For File class
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:invoicesnap/models/company_info.dart';
+import 'package:invoicesnap/models/etims.dart';
 import 'package:invoicesnap/models/invoice.dart';
 import 'package:invoicesnap/models/invoice_status.dart';
 import 'package:invoicesnap/providers/company_provider.dart';
@@ -11,12 +11,79 @@ import 'package:invoicesnap/providers/invoice_provider.dart';
 import 'package:invoicesnap/screens/invoice/create_invoice_screen.dart'; // Added
 import 'package:invoicesnap/services/invoice_sharing_service.dart';
 import 'package:invoicesnap/services/invoice_share_stats.dart';
+import 'package:invoicesnap/services/etims_service.dart';
 import 'package:invoicesnap/widgets/common/custom_button.dart';
+import 'package:invoicesnap/widgets/common/stored_image.dart';
 
-class InvoiceDetailScreen extends StatelessWidget {
+class InvoiceDetailScreen extends StatefulWidget {
   final Invoice invoice;
 
   const InvoiceDetailScreen({super.key, required this.invoice});
+
+  @override
+  State<InvoiceDetailScreen> createState() => _InvoiceDetailScreenState();
+}
+
+class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
+  late Invoice _invoice;
+  Invoice get invoice => _invoice;
+  EtimsSubmission? _latestSubmission;
+  bool _etimsBusy = false;
+
+  EtimsSubmission? get _submission =>
+      _latestSubmission ?? invoice.etimsSubmission;
+
+  @override
+  void initState() {
+    super.initState();
+    _invoice = widget.invoice;
+    _latestSubmission = invoice.etimsSubmission;
+  }
+
+  Future<void> _queueEtimsSubmission() async {
+    if (_etimsBusy) return;
+    setState(() => _etimsBusy = true);
+    try {
+      final submission = await EtimsService().queueSubmission(invoice.id);
+      if (!mounted) return;
+      setState(() => _latestSubmission = submission);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Invoice queued for eTIMS. You can continue working normally.',
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _etimsBusy = false);
+    }
+  }
+
+  Future<void> _refreshEtimsStatus() async {
+    if (_etimsBusy) return;
+    setState(() => _etimsBusy = true);
+    try {
+      final submission = await EtimsService().getSubmission(invoice.id);
+      if (!mounted) return;
+      setState(() => _latestSubmission = submission);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not refresh eTIMS status: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _etimsBusy = false);
+    }
+  }
 
   // Helper to format currency
   String _formatCurrency(double amount, String currencyCode) {
@@ -134,7 +201,7 @@ class InvoiceDetailScreen extends StatelessWidget {
               ),
               onTap: () {
                 Navigator.pop(context);
-                _performShare(context,
+                _performShare(
                     () => InvoiceSharingService.shareViaEmail(invoice));
               },
             ),
@@ -154,7 +221,7 @@ class InvoiceDetailScreen extends StatelessWidget {
               ),
               onTap: () {
                 Navigator.pop(context);
-                _performShare(context,
+                _performShare(
                     () => InvoiceSharingService.shareViaWhatsApp(invoice));
               },
             ),
@@ -174,8 +241,8 @@ class InvoiceDetailScreen extends StatelessWidget {
               ),
               onTap: () {
                 Navigator.pop(context);
-                _performShare(
-                    context, () => InvoiceSharingService.printInvoice(invoice));
+                _performAction(
+                    () => InvoiceSharingService.printInvoice(invoice));
               },
             ),
 
@@ -207,10 +274,8 @@ class InvoiceDetailScreen extends StatelessWidget {
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  _performShare(
-                      context,
-                      () =>
-                          InvoiceSharingService.shareReceiptViaEmail(invoice));
+                  _performShare(() =>
+                      InvoiceSharingService.shareReceiptViaEmail(invoice));
                 },
               ),
               ListTile(
@@ -230,10 +295,8 @@ class InvoiceDetailScreen extends StatelessWidget {
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  _performShare(
-                      context,
-                      () => InvoiceSharingService.shareReceiptViaWhatsApp(
-                          invoice));
+                  _performShare(() =>
+                      InvoiceSharingService.shareReceiptViaWhatsApp(invoice));
                 },
               ),
             ],
@@ -244,13 +307,32 @@ class InvoiceDetailScreen extends StatelessWidget {
   }
 
   Future<void> _performShare(
-      BuildContext context, Future<void> Function() action) async {
-    // Fixed: added type annotation
+      Future<InvoiceShareOutcome> Function() action) async {
     try {
-      // Show loading indicator if needed, or just await
+      final InvoiceShareOutcome outcome = await action();
+      if (!mounted) return;
+      Provider.of<InvoiceProvider>(context, listen: false)
+          .replaceInvoice(outcome.invoice);
+      setState(() => _invoice = outcome.invoice);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(outcome.message)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceAll('Exception: ', '')),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _performAction(Future<void> Function() action) async {
+    try {
       await action();
     } catch (e) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceAll('Exception: ', '')),
@@ -263,12 +345,13 @@ class InvoiceDetailScreen extends StatelessWidget {
   Future<void> _markAsPaid(BuildContext context) async {
     try {
       final updatedInvoice = invoice.copyWith(status: InvoiceStatus.paid);
-      await Provider.of<InvoiceProvider>(context, listen: false)
-          .updateInvoice(updatedInvoice);
+      final savedInvoice =
+          await Provider.of<InvoiceProvider>(context, listen: false)
+              .updateInvoice(updatedInvoice);
 
       if (!context.mounted) return;
-      if (!context.mounted) return;
-      _showReceiptDialog(context, updatedInvoice);
+      setState(() => _invoice = savedInvoice ?? updatedInvoice);
+      _showReceiptDialog(context, _invoice);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -381,6 +464,16 @@ class InvoiceDetailScreen extends StatelessWidget {
                                       style: GoogleFonts.inter(
                                           fontSize: 12,
                                           color: Colors.grey[600])),
+                                  if ((invoice.clientKraPin ?? '')
+                                      .trim()
+                                      .isNotEmpty)
+                                    Text(
+                                      'KRA PIN: ${invoice.clientKraPin}',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 12,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
@@ -398,13 +491,11 @@ class InvoiceDetailScreen extends StatelessWidget {
                             _buildTotalsSection(context),
                             const SizedBox(height: 16),
 
-                            // 6. eTIMS Section (If available)
-                            if (invoice.etimsCuNumber != null) ...[
-                              _buildDashedDivider(),
-                              const SizedBox(height: 16),
-                              _buildEtimsSection(),
-                              const SizedBox(height: 16),
-                            ],
+                            // 6. Independent eTIMS submission status
+                            _buildDashedDivider(),
+                            const SizedBox(height: 16),
+                            _buildEtimsSection(),
+                            const SizedBox(height: 16),
 
                             // 7. Notes
                             if (invoice.notes.isNotEmpty) ...[
@@ -485,19 +576,49 @@ class InvoiceDetailScreen extends StatelessWidget {
   }
 
   Widget _buildEtimsSection() {
+    final submission = _submission;
+    final certified = submission?.isCertified == true;
+    final warning = submission?.needsAttention == true;
+    final color = certified
+        ? Colors.green
+        : warning
+            ? Colors.orange
+            : Colors.blueGrey;
+    final title = certified
+        ? 'KRA eTIMS CERTIFIED'
+        : submission == null
+            ? 'eTIMS NOT SUBMITTED'
+            : 'eTIMS ${submission.displayStatus.toUpperCase()}';
+
     return Column(
       children: [
-        Text('KRA eTIMS COMPLIANT',
+        Text(title,
             style: GoogleFonts.inter(
-                fontWeight: FontWeight.bold,
-                fontSize: 10,
-                color: Colors.green)),
+                fontWeight: FontWeight.bold, fontSize: 10, color: color)),
         const SizedBox(height: 4),
-        Text('CU Number: ${invoice.etimsCuNumber}',
-            style: GoogleFonts.inter(fontSize: 10)),
-        if (invoice.etimsQrCode != null) ...[
+        if (certified && submission?.controlUnitNumber != null)
+          Text('Control Unit: ${submission!.controlUnitNumber}',
+              style: GoogleFonts.inter(fontSize: 10)),
+        if (certified && submission?.kraReceiptNumber != null)
+          Text('KRA Receipt: ${submission!.kraReceiptNumber}',
+              style: GoogleFonts.inter(fontSize: 10)),
+        if (certified && submission?.signature != null) ...[
+          const SizedBox(height: 2),
+          Text('Signature: ${submission!.signature}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(fontSize: 8)),
+        ],
+        if (warning && submission?.lastError != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            submission!.lastError!,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(fontSize: 9, color: Colors.orange[900]),
+          ),
+        ],
+        if (certified && submission?.qrCode != null) ...[
           const SizedBox(height: 8),
-          // QR Code placeholder - in a real app you'd use a QR widget or Image.memory
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
@@ -506,6 +627,39 @@ class InvoiceDetailScreen extends StatelessWidget {
             child: const Icon(Icons.qr_code_2, size: 60),
           ),
         ],
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            if (submission == null || submission.canRetry)
+              TextButton.icon(
+                onPressed: _etimsBusy ? null : _queueEtimsSubmission,
+                icon: _etimsBusy
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.cloud_upload_outlined, size: 16),
+                label: Text(
+                  submission == null ? 'Submit to eTIMS' : 'Retry submission',
+                ),
+              ),
+            if (submission != null || certified)
+              TextButton.icon(
+                onPressed: _etimsBusy ? null : _refreshEtimsStatus,
+                icon: const Icon(Icons.sync, size: 16),
+                label: const Text('Check status'),
+              ),
+          ],
+        ),
+        Text(
+          'eTIMS is optional and does not affect invoice editing or sharing.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.inter(fontSize: 8, color: Colors.grey[600]),
+        ),
       ],
     );
   }
@@ -515,15 +669,18 @@ class InvoiceDetailScreen extends StatelessWidget {
     final businessName = companyInfo?.companyName ?? invoice.businessName;
     final businessAddress = companyInfo?.address ?? invoice.businessAddress;
     final logoPath = companyInfo?.logoPath ?? invoice.businessLogoUrl;
+    final logoBytes = companyInfo?.logoBytes;
+    final hasLogo =
+        logoBytes != null || (logoPath != null && logoPath.isNotEmpty);
 
     return Column(
       children: [
-        if (logoPath != null && logoPath.isNotEmpty)
-          logoPath.startsWith('http')
-              ? Image.network(logoPath, height: 50)
-              : (File(logoPath).existsSync()
-                  ? Image.file(File(logoPath), height: 50)
-                  : const SizedBox.shrink()),
+        if (hasLogo)
+          StoredImage(
+            source: logoPath,
+            imageBytes: logoBytes,
+            height: 50,
+          ),
         const SizedBox(height: 12),
         Text(
           businessName.toUpperCase(),
@@ -643,8 +800,10 @@ class InvoiceDetailScreen extends StatelessWidget {
   Widget _buildSignatureSection(CompanyInfo? companyInfo) {
     final signaturePath =
         companyInfo?.signaturePath ?? invoice.businessSignatureUrl;
+    final signatureBytes = companyInfo?.signatureBytes;
 
-    if (signaturePath == null || signaturePath.isEmpty) {
+    if (signatureBytes == null &&
+        (signaturePath == null || signaturePath.isEmpty)) {
       return const SizedBox.shrink();
     }
 
@@ -659,11 +818,11 @@ class InvoiceDetailScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        signaturePath.startsWith('http')
-            ? Image.network(signaturePath, height: 60)
-            : (File(signaturePath).existsSync()
-                ? Image.file(File(signaturePath), height: 60)
-                : const SizedBox.shrink()),
+        StoredImage(
+          source: signaturePath,
+          imageBytes: signatureBytes,
+          height: 60,
+        ),
       ],
     );
   }
@@ -744,7 +903,8 @@ class InvoiceDetailScreen extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.of(context).pop();
-                    InvoiceSharingService.shareReceiptViaWhatsApp(invoice);
+                    _performShare(() =>
+                        InvoiceSharingService.shareReceiptViaWhatsApp(invoice));
                   },
                   icon: const Icon(Icons.chat_bubble, color: Colors.white),
                   label: const Text('Share Receipt via WhatsApp'),
@@ -765,7 +925,8 @@ class InvoiceDetailScreen extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.of(context).pop();
-                    InvoiceSharingService.shareReceiptViaEmail(invoice);
+                    _performShare(() =>
+                        InvoiceSharingService.shareReceiptViaEmail(invoice));
                   },
                   icon: const Icon(Icons.email, color: Colors.white),
                   label: const Text('Share Receipt via Email'),
