@@ -52,3 +52,4 @@ verification remains authoritative. InvoiceSnap never asks for or stores an iTax
 
 ## Security
 - `.env` and other local secret files are gitignored - never commit real keys.
+"# synapse-project-main" 
