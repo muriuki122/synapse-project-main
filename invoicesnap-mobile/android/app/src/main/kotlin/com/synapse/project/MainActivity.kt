@@ -1,4 +1,4 @@
-package maryhelp.com
+package com.synapse.project
 
 import io.flutter.embedding.android.FlutterActivity
 
