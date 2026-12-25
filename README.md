@@ -3,13 +3,25 @@
 AI-powered invoice app: Flutter mobile client (`invoicesnap-mobile`) with a FastAPI backend (`synapse backend`).
 
 ## Local development
-1. Backend: copy `synapse backend/.env.example` to `synapse backend/.env`, fill in real values, then run:
+1. Backend: copy `synapse backend/.env.example` to `synapse backend/.env` and fill in real values. Create the backend environment and install its requirements:
    ```powershell
    cd "synapse backend"
    python -m venv .venv
-   python -m pip install -r requirements.txt
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\start_backend.ps1
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   cd ..
    ```
+   Then start it from the repository root:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\start_backend.ps1 -Reload
+   ```
+   This root launcher runs the backend with `synapse backend` as its working directory, which is required because `app` and the relative `.env` and SQLite paths live there.
+
+   To invoke Uvicorn directly, enter the backend directory first:
+   ```powershell
+   cd "synapse backend"
+   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+   Running `uvicorn app.main:app` from the repository root causes `ModuleNotFoundError: No module named 'app'`.
    This binds the API for phone access and prints the URL to use.
 2. For a phone on the same Wi-Fi, allow the local-network firewall rule once:
    ```powershell
